@@ -497,6 +497,89 @@
     pointer-events: none;
   }
 
+  /* ── TABS (class sub-tabs) ── */
+  .sub-tabs {
+    display: flex; gap: 4px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .sub-tab {
+    padding: 9px 20px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .sub-tab:hover { color: var(--accent); background: var(--accent-light); }
+  .sub-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); font-weight: 600; }
+
+  /* ── STUDENT LIST ── */
+  .student-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .student-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .student-card:hover { box-shadow: 0 4px 16px rgba(45,80,22,0.12); }
+  .student-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .student-info { flex: 1; min-width: 0; }
+  .student-name { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .student-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .student-delete {
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 3px 5px;
+    border-radius: 5px;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+  .student-card:hover .student-delete { opacity: 1; }
+  .student-delete:hover { color: var(--danger); background: var(--danger-light); }
+
+  .add-student-row {
+    display: flex; gap: 8px; align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .add-student-row input {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s;
+    min-width: 180px;
+  }
+  .add-student-row input:focus { border-color: var(--accent); }
+
   @media (max-width: 900px) {
     #sidebar { width: 220px; }
     #main { margin-left: 220px; }
@@ -704,7 +787,10 @@
     </div>
     <div class="form-group">
       <label class="form-label">Schüler *</label>
-      <input class="form-control" id="cb-student" placeholder="Vorname Nachname">
+      <select class="form-control" id="cb-student-select" style="margin-bottom:6px" onchange="if(this.value){document.getElementById('cb-student-manual').value=''}">
+        <option value="">– Schüler wählen –</option>
+      </select>
+      <input class="form-control" id="cb-student-manual" placeholder="oder manuell eingeben…" oninput="if(this.value){document.getElementById('cb-student-select').value=''}">
     </div>
     <div class="form-group">
       <label class="form-label">Ausgabedatum *</label>
@@ -881,18 +967,77 @@ function renderClassPages() {
   });
 }
 
-function renderClassPage(classId) {
+// which sub-tab is active per class
+const classSubTab = {};
+
+function renderClassPage(classId, tab) {
   const cls = state.classes.find(c => c.id === classId);
   if (!cls) return;
+  if (!cls.students) cls.students = [];
   const classBooks = state.books.filter(b => b.classId === classId);
 
   const page = document.getElementById('page-class');
   if (!page) return;
   page.classList.add('active');
 
+  const activeTab = tab || classSubTab[classId] || 'books';
+  classSubTab[classId] = activeTab;
+
   const outCount = classBooks.filter(b => b.status !== 'returned').length;
   const returnedCount = classBooks.filter(b => b.status === 'returned').length;
   const overdueCount = classBooks.filter(b => getStatus(b) === 'overdue').length;
+
+  // ── Schülerliste HTML ──
+  const studentsHtml = `
+    <div class="add-student-row">
+      <input type="text" id="new-student-first" placeholder="Vorname" onkeydown="if(event.key==='Enter')addStudent('${classId}')">
+      <input type="text" id="new-student-last" placeholder="Nachname" onkeydown="if(event.key==='Enter')addStudent('${classId}')">
+      <button class="btn btn-primary btn-sm" onclick="addStudent('${classId}')">＋ Hinzufügen</button>
+    </div>
+    ${cls.students.length === 0 ? `
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <p>Noch keine Schüler eingetragen.<br>Namen oben hinzufügen.</p>
+      </div>
+    ` : `
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">${cls.students.length} Schüler/innen</div>
+    <div class="student-grid">
+      ${cls.students.map(s => {
+        const initials = (s.first[0]||'') + (s.last[0]||'');
+        const booksOut = state.books.filter(b => b.classId === classId && b.student === s.first+' '+s.last && b.status !== 'returned').length;
+        return `
+          <div class="student-card">
+            <div class="student-avatar" style="background:${cls.color}">${initials.toUpperCase()}</div>
+            <div class="student-info">
+              <div class="student-name">${s.first} ${s.last}</div>
+              <div class="student-sub">${booksOut > 0 ? `📤 ${booksOut} Buch${booksOut>1?'er':''} ausgeliehen` : '✅ Kein Buch'}</div>
+            </div>
+            <span class="student-delete" onclick="deleteStudent('${classId}','${s.id}')" title="Entfernen">✕</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    `}
+  `;
+
+  // ── Bücher HTML ──
+  const booksHtml = classBooks.length === 0 ? `
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p>Noch keine Bücher für diese Klasse.<br>Klicke auf „Buch ausgeben" um zu beginnen.</p>
+    </div>
+  ` : `
+  <div class="books-table-wrap scroll-table">
+    <table class="books-table">
+      <thead>
+        <tr>
+          <th>Buch / ISBN</th><th>Schüler</th><th>Ausgabedatum</th>
+          <th>Rückgabe bis</th><th>Eingangsdatum</th><th>Zustand</th><th>Status</th><th>Aktion</th>
+        </tr>
+      </thead>
+      <tbody>${classBooks.map(b => renderBookRow(b, false)).join('')}</tbody>
+    </table>
+  </div>`;
 
   page.innerHTML = `
     <div class="class-header-card">
@@ -902,7 +1047,8 @@ function renderClassPage(classId) {
         <p>
           ${cls.teacher ? '👩‍🏫 ' + cls.teacher + ' &nbsp;·&nbsp;' : ''}
           ${cls.year ? '📅 ' + cls.year + ' &nbsp;·&nbsp;' : ''}
-          📚 ${classBooks.length} Bücher gesamt &nbsp;·&nbsp;
+          👥 ${cls.students.length} Schüler &nbsp;·&nbsp;
+          📚 ${classBooks.length} Bücher &nbsp;·&nbsp;
           ✅ ${returnedCount} zurück &nbsp;·&nbsp;
           📤 ${outCount} ausgeliehen
           ${overdueCount > 0 ? `&nbsp;·&nbsp; <span style="color:var(--danger)">⚠️ ${overdueCount} überfällig</span>` : ''}
@@ -911,33 +1057,52 @@ function renderClassPage(classId) {
       <button class="btn btn-primary" style="margin-left:auto" onclick="openClassBookModal('${classId}')">＋ Buch ausgeben</button>
     </div>
 
-    ${classBooks.length === 0 ? `
-      <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <p>Noch keine Bücher für diese Klasse.<br>Klicke auf „Buch ausgeben" um zu beginnen.</p>
-      </div>
-    ` : `
-    <div class="books-table-wrap scroll-table">
-      <table class="books-table">
-        <thead>
-          <tr>
-            <th>Buch / ISBN</th>
-            <th>Schüler</th>
-            <th>Ausgabedatum</th>
-            <th>Rückgabe bis</th>
-            <th>Eingangsdatum</th>
-            <th>Zustand</th>
-            <th>Status</th>
-            <th>Aktion</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${classBooks.map(b => renderBookRow(b, false)).join('')}
-        </tbody>
-      </table>
+    <div class="sub-tabs">
+      <button class="sub-tab ${activeTab==='books'?'active':''}" onclick="renderClassPage('${classId}','books')">📚 Bücher</button>
+      <button class="sub-tab ${activeTab==='students'?'active':''}" onclick="renderClassPage('${classId}','students')">👥 Schülerliste <span style="background:var(--accent-light);color:var(--accent);border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px">${cls.students.length}</span></button>
     </div>
-    `}
+
+    <div id="classtab-books" style="display:${activeTab==='books'?'block':'none'}">${booksHtml}</div>
+    <div id="classtab-students" style="display:${activeTab==='students'?'block':'none'}">${studentsHtml}</div>
   `;
+}
+
+function addStudent(classId) {
+  const first = (document.getElementById('new-student-first')?.value||'').trim();
+  const last  = (document.getElementById('new-student-last')?.value||'').trim();
+  if (!first && !last) { alert('Bitte mindestens Vor- oder Nachname eingeben.'); return; }
+  const cls = state.classes.find(c => c.id === classId);
+  if (!cls.students) cls.students = [];
+  // duplicate check
+  if (cls.students.some(s => s.first === first && s.last === last)) {
+    alert('Dieser Name ist bereits eingetragen.'); return;
+  }
+  cls.students.push({ id: 'stu_' + Date.now(), first, last });
+  saveState();
+  renderClassPage(classId, 'students');
+  updateClassBookStudentSelect(classId);
+}
+
+function deleteStudent(classId, studentId) {
+  const cls = state.classes.find(c => c.id === classId);
+  if (!cls) return;
+  const s = cls.students.find(x => x.id === studentId);
+  const hasBooks = s && state.books.some(b => b.classId === classId && b.student === s.first+' '+s.last && b.status !== 'returned');
+  if (hasBooks && !confirm(`${s.first} ${s.last} hat noch ausgeliehene Bücher. Trotzdem entfernen?`)) return;
+  cls.students = cls.students.filter(x => x.id !== studentId);
+  saveState();
+  renderClassPage(classId, 'students');
+}
+
+function updateClassBookStudentSelect(classId) {
+  const sel = document.getElementById('cb-student-select');
+  if (!sel) return;
+  const cls = state.classes.find(c => c.id === classId);
+  if (!cls || !cls.students) return;
+  sel.innerHTML = '<option value="">– Schüler wählen –</option>';
+  cls.students.forEach(s => {
+    sel.innerHTML += `<option value="${s.first} ${s.last}">${s.first} ${s.last}</option>`;
+  });
 }
 
 let currentClassBookId = null;
@@ -945,16 +1110,38 @@ function openClassBookModal(classId) {
   currentClassBookId = classId;
   document.getElementById('cb-title').value = '';
   document.getElementById('cb-isbn').value = '';
-  document.getElementById('cb-student').value = '';
   document.getElementById('cb-lend-date').value = toDateInput(new Date());
   document.getElementById('cb-due-date').value = toDateInput(new Date(Date.now()+14*86400000));
+
+  // Populate student dropdown
+  const cls = state.classes.find(c => c.id === classId);
+  const sel = document.getElementById('cb-student-select');
+  const inp = document.getElementById('cb-student-manual');
+  if (cls && cls.students && cls.students.length > 0) {
+    sel.innerHTML = '<option value="">– Schüler wählen –</option>';
+    cls.students.forEach(s => {
+      sel.innerHTML += `<option value="${s.first} ${s.last}">${s.first} ${s.last}</option>`;
+    });
+    sel.style.display = 'block';
+    inp.style.display = 'block';
+    inp.placeholder = 'oder manuell eingeben…';
+  } else {
+    sel.style.display = 'none';
+    inp.style.display = 'block';
+    inp.placeholder = 'Vorname Nachname';
+    inp.value = '';
+  }
+  sel.value = '';
+  inp.value = '';
   document.getElementById('modal-class-book').classList.add('open');
 }
 
 function addClassBook() {
   const title = document.getElementById('cb-title').value.trim();
-  const student = document.getElementById('cb-student').value.trim();
   const lendDate = document.getElementById('cb-lend-date').value;
+  const selVal = document.getElementById('cb-student-select').value;
+  const manVal = document.getElementById('cb-student-manual').value.trim();
+  const student = selVal || manVal;
   if (!title || !student || !lendDate) { alert('Bitte alle Pflichtfelder ausfüllen.'); return; }
   const book = {
     id: 'book_' + Date.now(),
