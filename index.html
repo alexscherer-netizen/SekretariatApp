@@ -956,6 +956,184 @@
       color: #000;
     }
   }
+
+  /* ── THEME: DARK ── */
+  [data-theme="dark"] {
+    --bg: #141410;
+    --surface: #1E1E18;
+    --surface2: #28281F;
+    --border: #38382C;
+    --accent: #7BB83A;
+    --accent2: #9ED45A;
+    --accent-light: #1E2E0E;
+    --text: #F0EDE3;
+    --text-muted: #8A8674;
+    --danger: #D45A5A;
+    --danger-light: #2E1414;
+    --warning: #D4A040;
+    --warning-light: #2E220A;
+    --success: #7BB83A;
+    --success-light: #1E2E0E;
+    --shadow: 0 2px 16px rgba(0,0,0,0.35);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  [data-theme="dark"] #sidebar { background: #1A1A12; }
+  [data-theme="dark"] .topbar { border-bottom-color: var(--border); }
+  [data-theme="dark"] .modal { background: var(--surface); }
+  [data-theme="dark"] .form-control { background: var(--bg); border-color: var(--border); color: var(--text); }
+  [data-theme="dark"] .btn-secondary { background: var(--surface2); color: var(--text); border-color: var(--border); }
+  [data-theme="dark"] .books-table tr:hover td { background: var(--surface2); }
+  [data-theme="dark"] #notif-panel { background: var(--surface); border-color: var(--border); }
+  [data-theme="dark"] .toast { background: var(--surface2); }
+  [data-theme="dark"] #class-sheet { background: var(--surface); }
+
+  /* ── DENSITY ── */
+  [data-density="compact"] { font-size: 12.5px; }
+  [data-density="compact"] .page { padding: 18px 22px; }
+  [data-density="compact"] .stat-card { padding: 14px 16px; }
+  [data-density="compact"] .stat-card .stat-value { font-size: 28px; }
+  [data-density="compact"] .books-table td,
+  [data-density="compact"] .books-table th { padding: 7px 12px; }
+  [data-density="compact"] .activity-row { padding: 9px 16px; }
+  [data-density="compact"] .nav-item { padding: 8px 12px; }
+  [data-density="compact"] .nav-class-item { padding: 6px 12px; }
+  [data-density="compact"] .section-title { font-size: 17px; margin-bottom: 12px; }
+
+  [data-density="comfortable"] { font-size: 15px; }
+  [data-density="comfortable"] .page { padding: 40px 40px; }
+  [data-density="comfortable"] .stat-card { padding: 28px 26px; }
+  [data-density="comfortable"] .stat-card .stat-value { font-size: 42px; }
+  [data-density="comfortable"] .books-table td,
+  [data-density="comfortable"] .books-table th { padding: 16px 20px; }
+  [data-density="comfortable"] .activity-row { padding: 16px 24px; }
+  [data-density="comfortable"] .nav-item { padding: 13px 14px; }
+  [data-density="comfortable"] .section-title { font-size: 23px; margin-bottom: 22px; }
+
+  /* ── SETTINGS PANEL ── */
+  #settings-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 800; backdrop-filter: blur(3px);
+  }
+  #settings-overlay.open { display: block; }
+  #settings-panel {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 320px; max-width: 95vw;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 801;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    box-shadow: -8px 0 40px rgba(0,0,0,0.18);
+  }
+  #settings-panel.open { transform: translateX(0); }
+  .settings-header {
+    padding: 22px 22px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .settings-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 600; color: var(--accent);
+  }
+  .settings-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); font-size: 20px;
+    padding: 3px 8px; border-radius: 7px;
+    transition: background 0.15s;
+  }
+  .settings-close:hover { background: var(--surface2); }
+  .settings-body { flex: 1; overflow-y: auto; padding: 20px 22px; }
+
+  .settings-section {
+    margin-bottom: 24px;
+  }
+  .settings-section-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-muted);
+    margin-bottom: 12px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Toggle switch */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0;
+  }
+  .toggle-label { font-size: 14px; color: var(--text); }
+  .toggle-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .toggle-switch {
+    position: relative; width: 44px; height: 24px; flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--border); border-radius: 24px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .toggle-slider::before {
+    content: ''; position: absolute;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; left: 3px; top: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  input:checked + .toggle-slider { background: var(--accent); }
+  input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+  /* Density buttons */
+  .density-row { display: flex; gap: 8px; }
+  .density-btn {
+    flex: 1; padding: 10px 6px; border-radius: 9px;
+    border: 2px solid var(--border);
+    background: var(--surface2); cursor: pointer;
+    text-align: center; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; color: var(--text-muted);
+    transition: all 0.18s;
+  }
+  .density-btn.active {
+    border-color: var(--accent); color: var(--accent);
+    background: var(--accent-light); font-weight: 600;
+  }
+  .density-btn .density-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+  /* Font size slider */
+  .font-slider-row { padding: 6px 0; }
+  .font-slider-row input[type=range] {
+    width: 100%; accent-color: var(--accent);
+    height: 4px; border-radius: 2px; cursor: pointer;
+  }
+  .font-slider-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted); margin-top: 4px;
+  }
+
+  /* Accent color chips */
+  .accent-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .accent-chip {
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: transform 0.15s, border-color 0.15s;
+  }
+  .accent-chip.active { border-color: var(--text); transform: scale(1.15); }
+  .accent-chip:hover { transform: scale(1.1); }
+
+  .settings-footer {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+  }
+  .settings-reset {
+    width: 100%; padding: 10px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: none;
+    color: var(--text-muted); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; transition: all 0.18s;
+  }
+  .settings-reset:hover { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+
+  @media (max-width: 600px) {
+    #settings-panel { width: 100%; max-width: 100%; border-radius: 20px 20px 0 0; top: auto; height: 85vh; border-left: none; border-top: 1px solid var(--border); }
+    #settings-panel.open { transform: translateX(0); }
+  }
+
 </style>
 </head>
 <body>
@@ -1009,6 +1187,7 @@
         🔔
         <span class="notif-bell-badge" id="notif-bell-badge" style="display:none">0</span>
       </button>
+      <button class="notif-bell-btn" onclick="openSettings()" aria-label="Einstellungen" data-tip="Einstellungen" style="font-size:18px">⚙️</button>
     </div>
   </div>
 
@@ -1252,6 +1431,7 @@ let selectedColor = COLORS[0];
 // ── INIT ──
 function init() {
   loadState();
+  loadSettings();
 
   // date display
   const now = new Date();
@@ -2528,6 +2708,161 @@ function buildCatalogSelect(selectEl, inputEl) {
 }
 
 
+
+// ── SETTINGS ──
+const ACCENT_COLORS = [
+  { name: 'Grün (Standard)', value: '#2D5016', dark: '#7BB83A' },
+  { name: 'Blau',            value: '#1A4A7A', dark: '#5A9ED4' },
+  { name: 'Lila',            value: '#4A2D7A', dark: '#9A7AD4' },
+  { name: 'Rot',             value: '#7A1A1A', dark: '#D47A7A' },
+  { name: 'Orange',          value: '#7A4A1A', dark: '#D4A060' },
+  { name: 'Türkis',          value: '#1A6B7A', dark: '#5AC4D4' },
+  { name: 'Pink',            value: '#7A1A5A', dark: '#D45AB4' },
+  { name: 'Olivgrün',        value: '#4A6B1A', dark: '#A4D45A' },
+];
+
+let appSettings = {
+  dark: false,
+  density: 'normal',
+  fontSize: 14,
+  accentIndex: 0,
+  compactTables: false,
+  rowNumbers: false,
+};
+
+function loadSettings() {
+  try {
+    const saved = localStorage.getItem('sekretariat_settings');
+    if (saved) appSettings = { ...appSettings, ...JSON.parse(saved) };
+  } catch(e) {}
+  applySettings(false);
+  renderSettingsUI();
+}
+
+function saveSettings() {
+  localStorage.setItem('sekretariat_settings', JSON.stringify(appSettings));
+}
+
+function applySettings(save = true) {
+  const dark    = document.getElementById('setting-dark')?.checked ?? appSettings.dark;
+  const fs      = parseInt(document.getElementById('setting-fontsize')?.value ?? appSettings.fontSize);
+  const compact = document.getElementById('setting-compact-tables')?.checked ?? appSettings.compactTables;
+  const rowNum  = document.getElementById('setting-row-numbers')?.checked ?? appSettings.rowNumbers;
+
+  appSettings.dark          = dark;
+  appSettings.fontSize      = fs;
+  appSettings.compactTables = compact;
+  appSettings.rowNumbers    = rowNum;
+
+  // Theme
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+
+  // Density (set by setDensity separately)
+  document.documentElement.setAttribute('data-density', appSettings.density);
+
+  // Font size
+  document.documentElement.style.setProperty('--base-font', fs + 'px');
+  document.body.style.fontSize = fs + 'px';
+  const fsLabel = document.getElementById('fontsize-label');
+  if (fsLabel) fsLabel.textContent = fs + 'px';
+
+  // Accent color
+  const accent = ACCENT_COLORS[appSettings.accentIndex] || ACCENT_COLORS[0];
+  const accentVal = dark ? accent.dark : accent.value;
+  // Derive light version
+  document.documentElement.style.setProperty('--accent', accentVal);
+  document.documentElement.style.setProperty('--accent2', accent.dark);
+
+  // Compact tables
+  document.body.classList.toggle('compact-tables', compact);
+
+  // Row numbers
+  document.body.classList.toggle('row-numbers', rowNum);
+
+  if (save) saveSettings();
+}
+
+function setDensity(d) {
+  appSettings.density = d;
+  document.querySelectorAll('.density-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.density === d);
+  });
+  applySettings();
+}
+
+function renderSettingsUI() {
+  // Sync controls
+  const dark = document.getElementById('setting-dark');
+  if (dark) dark.checked = appSettings.dark;
+
+  const fs = document.getElementById('setting-fontsize');
+  if (fs) { fs.value = appSettings.fontSize; }
+
+  const ct = document.getElementById('setting-compact-tables');
+  if (ct) ct.checked = appSettings.compactTables;
+
+  const rn = document.getElementById('setting-row-numbers');
+  if (rn) rn.checked = appSettings.rowNumbers;
+
+  const fsLabel = document.getElementById('fontsize-label');
+  if (fsLabel) fsLabel.textContent = appSettings.fontSize + 'px';
+
+  // Density buttons
+  document.querySelectorAll('.density-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.density === appSettings.density);
+  });
+
+  // Accent chips
+  const chipsEl = document.getElementById('accent-chips');
+  if (chipsEl) {
+    chipsEl.innerHTML = '';
+    ACCENT_COLORS.forEach((ac, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'accent-chip' + (i === appSettings.accentIndex ? ' active' : '');
+      chip.style.background = ac.value;
+      chip.title = ac.name;
+      chip.onclick = () => {
+        appSettings.accentIndex = i;
+        document.querySelectorAll('.accent-chip').forEach(x => x.classList.remove('active'));
+        chip.classList.add('active');
+        applySettings();
+      };
+      chipsEl.appendChild(chip);
+    });
+  }
+}
+
+function openSettings() {
+  closeNotifPanel();
+  renderSettingsUI();
+  document.getElementById('settings-overlay').classList.add('open');
+  document.getElementById('settings-panel').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+  document.getElementById('settings-panel').classList.remove('open');
+}
+
+function resetSettings() {
+  if (!confirm('Einstellungen zurücksetzen?')) return;
+  appSettings = { dark: false, density: 'normal', fontSize: 14, accentIndex: 0, compactTables: false, rowNumbers: false };
+  saveSettings();
+  applySettings(false);
+  renderSettingsUI();
+}
+
+// CSS for compact tables + row numbers
+const styleEl = document.createElement('style');
+styleEl.textContent = `
+  .compact-tables .books-table td,
+  .compact-tables .books-table th { padding: 6px 12px !important; font-size: 12px; }
+  .row-numbers .books-table tbody tr { counter-increment: row-counter; }
+  .row-numbers .books-table tbody tr td:first-child::before { content: counter(row-counter) ". "; font-size: 10px; color: var(--text-muted); margin-right: 4px; }
+  .row-numbers .books-table tbody { counter-reset: row-counter; }
+`;
+document.head.appendChild(styleEl);
+
 // ── START ──
 init();
 </script>
@@ -2575,6 +2910,97 @@ init();
       <button class="btn btn-secondary" onclick="closeModal('modal-catalog')">Abbrechen</button>
       <button class="btn btn-primary" onclick="saveCatalogBook()">💾 Speichern</button>
     </div>
+  </div>
+</div>
+
+
+<!-- SETTINGS OVERLAY & PANEL -->
+<div id="settings-overlay" onclick="closeSettings()"></div>
+<div id="settings-panel">
+  <div class="settings-header">
+    <span class="settings-title">⚙️ Einstellungen</span>
+    <button class="settings-close" onclick="closeSettings()">✕</button>
+  </div>
+  <div class="settings-body">
+
+    <!-- Erscheinungsbild -->
+    <div class="settings-section">
+      <div class="settings-section-label">Erscheinungsbild</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">🌙 Dark Mode</div>
+          <div class="toggle-sub">Dunkles Farbschema</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="setting-dark" onchange="applySettings()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Darstellungsdichte -->
+    <div class="settings-section">
+      <div class="settings-section-label">Darstellungsdichte</div>
+      <div class="density-row">
+        <button class="density-btn" data-density="compact" onclick="setDensity('compact')">
+          <span class="density-icon">▤</span>Kompakt
+        </button>
+        <button class="density-btn active" data-density="normal" onclick="setDensity('normal')">
+          <span class="density-icon">▦</span>Normal
+        </button>
+        <button class="density-btn" data-density="comfortable" onclick="setDensity('comfortable')">
+          <span class="density-icon">▭</span>Komfort
+        </button>
+      </div>
+    </div>
+
+    <!-- Schriftgröße -->
+    <div class="settings-section">
+      <div class="settings-section-label">Schriftgröße</div>
+      <div class="font-slider-row">
+        <input type="range" id="setting-fontsize" min="12" max="18" step="1" value="14" oninput="applySettings()">
+        <div class="font-slider-labels">
+          <span>Klein (12px)</span>
+          <span id="fontsize-label">14px</span>
+          <span>Groß (18px)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Akzentfarbe -->
+    <div class="settings-section">
+      <div class="settings-section-label">Akzentfarbe</div>
+      <div class="accent-row" id="accent-chips"></div>
+    </div>
+
+    <!-- Ansicht -->
+    <div class="settings-section">
+      <div class="settings-section-label">Ansicht</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">📊 Kompakte Tabellen</div>
+          <div class="toggle-sub">Schmälere Zeilen in Tabellen</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="setting-compact-tables" onchange="applySettings()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">🔢 Zeilennummern</div>
+          <div class="toggle-sub">Nummerierung in Listen</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="setting-row-numbers" onchange="applySettings()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+  <div class="settings-footer">
+    <button class="settings-reset" onclick="resetSettings()">↺ Einstellungen zurücksetzen</button>
   </div>
 </div>
 
