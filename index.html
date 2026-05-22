@@ -481,6 +481,157 @@
   }
   @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
 
+  /* ── NOTIFICATION BELL ── */
+  .notif-bell-btn {
+    position: relative;
+    background: none; border: none;
+    cursor: pointer;
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    transition: background 0.18s;
+    flex-shrink: 0;
+  }
+  .notif-bell-btn:hover { background: var(--surface2); }
+  .notif-bell-badge {
+    position: absolute; top: 3px; right: 3px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 9px; font-weight: 700;
+    min-width: 16px; height: 16px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+    border: 2px solid var(--surface);
+    animation: badgePop 0.3s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes badgePop { 0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)} }
+
+  /* ── NOTIFICATION PANEL ── */
+  #notif-panel {
+    display: none;
+    position: fixed;
+    top: 62px; right: 16px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    z-index: 500;
+    overflow: hidden;
+    animation: slideDown 0.22s cubic-bezier(.4,0,.2,1);
+  }
+  #notif-panel.open { display: block; }
+  @keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+
+  .notif-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--surface2);
+  }
+  .notif-panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; font-weight: 600;
+    color: var(--accent);
+  }
+  .notif-panel-actions { display: flex; gap: 8px; align-items: center; }
+  .notif-dismiss-all {
+    font-size: 11px; color: var(--text-muted);
+    background: none; border: none;
+    cursor: pointer; padding: 4px 8px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, color 0.15s;
+  }
+  .notif-dismiss-all:hover { background: var(--surface2); color: var(--text); }
+  .notif-close-btn {
+    background: none; border: none;
+    cursor: pointer; color: var(--text-muted);
+    font-size: 18px; padding: 2px 6px;
+    border-radius: 6px; transition: background 0.15s;
+  }
+  .notif-close-btn:hover { background: var(--surface2); }
+
+  .notif-list { max-height: 420px; overflow-y: auto; }
+  .notif-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px; }
+  .notif-empty .notif-empty-icon { font-size: 36px; margin-bottom: 8px; opacity: 0.5; }
+
+  .notif-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--surface2);
+    transition: background 0.15s;
+    position: relative; cursor: pointer;
+  }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item:hover { background: var(--surface2); }
+  .notif-item.unread::before {
+    content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: var(--danger);
+  }
+  .notif-item-icon {
+    font-size: 20px; flex-shrink: 0;
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--danger-light);
+  }
+  .notif-item-icon.warn { background: var(--warning-light); }
+  .notif-item-icon.info { background: var(--accent-light); }
+  .notif-item-body { flex: 1; min-width: 0; }
+  .notif-item-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .notif-item-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+  .notif-item-time { font-size: 10px; color: var(--text-muted); margin-top: 5px; }
+  .notif-item-dismiss {
+    font-size: 14px; color: var(--text-muted);
+    background: none; border: none; cursor: pointer;
+    padding: 2px 5px; border-radius: 5px;
+    opacity: 0; transition: opacity 0.15s; flex-shrink: 0;
+  }
+  .notif-item:hover .notif-item-dismiss { opacity: 1; }
+  .notif-item-dismiss:hover { background: var(--danger-light); color: var(--danger); }
+
+  .notif-panel-footer {
+    padding: 10px 18px; border-top: 1px solid var(--surface2); text-align: center;
+  }
+  .notif-goto-btn {
+    font-size: 12px; color: var(--accent); background: none; border: none;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500;
+  }
+  .notif-goto-btn:hover { text-decoration: underline; }
+
+  /* ── TOAST ── */
+  #toast-container {
+    position: fixed; top: 70px; right: 16px;
+    z-index: 600; display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--text); color: #fff;
+    padding: 12px 16px; border-radius: 12px; font-size: 13px;
+    max-width: 320px; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 10px;
+    pointer-events: auto;
+    animation: toastIn 0.3s cubic-bezier(.4,0,.2,1) forwards;
+    border-left: 4px solid var(--danger);
+  }
+  .toast.warn { border-left-color: var(--warning); }
+  .toast.fade-out { animation: toastOut 0.4s ease forwards; }
+  @keyframes toastIn { from{opacity:0;transform:translateX(60px)} to{opacity:1;transform:translateX(0)} }
+  @keyframes toastOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(60px)} }
+  .toast-icon { font-size: 18px; flex-shrink: 0; }
+  .toast-body { flex: 1; }
+  .toast-title { font-weight: 600; font-size: 12px; }
+  .toast-desc { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .toast-close { background:none;border:none;color:#fff;opacity:0.6;cursor:pointer;font-size:16px;padding:0 2px;flex-shrink:0; }
+
+  @media (max-width: 600px) {
+    #notif-panel { top: 56px; right: 8px; left: 8px; width: auto; }
+    #toast-container { right: 8px; left: 8px; top: 62px; }
+    .toast { max-width: 100%; }
+  }
+
   /* tooltip */
   [data-tip] { position: relative; }
   [data-tip]:hover::after {
@@ -580,10 +731,230 @@
   }
   .add-student-row input:focus { border-color: var(--accent); }
 
+  /* ── HAMBURGER ── */
+  #hamburger {
+    display: none;
+    background: none; border: none;
+    cursor: pointer;
+    padding: 8px;
+    flex-direction: column; gap: 5px;
+    z-index: 200;
+    flex-shrink: 0;
+  }
+  #hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: all 0.25s;
+  }
+  #hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  #hamburger.open span:nth-child(2) { opacity: 0; }
+  #hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── SIDEBAR OVERLAY ── */
+  #sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 90;
+    backdrop-filter: blur(2px);
+  }
+  #sidebar-overlay.open { display: block; }
+
+  /* ── BOTTOM NAV (mobile) ── */
+  #bottom-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 80;
+    padding: 4px 0 env(safe-area-inset-bottom, 8px);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+  }
+  .bottom-nav-inner { display: flex; justify-content: space-around; }
+  .bottom-nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 8px;
+    flex: 1;
+    background: none; border: none;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: color 0.18s;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bottom-nav-btn .bn-icon { font-size: 22px; line-height: 1; }
+  .bottom-nav-btn .bn-label { font-size: 10px; font-weight: 500; }
+  .bottom-nav-btn.active { color: var(--accent); }
+  .bottom-nav-btn .bn-badge {
+    position: absolute; top: 2px; right: calc(50% - 18px);
+    background: var(--danger); color: #fff;
+    font-size: 9px; font-weight: 700;
+    padding: 1px 5px; border-radius: 10px;
+    min-width: 16px; text-align: center;
+    line-height: 1.4;
+  }
+
+  /* ── TABLET (≤900px) ── */
   @media (max-width: 900px) {
-    #sidebar { width: 220px; }
-    #main { margin-left: 220px; }
-    .page { padding: 20px; }
+    #sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+      width: 280px;
+      z-index: 100;
+    }
+    #sidebar.open { transform: translateX(0); box-shadow: 6px 0 32px rgba(0,0,0,0.25); }
+    #main { margin-left: 0; }
+    .page { padding: 20px 20px 24px; }
+    #hamburger { display: flex; }
+    .topbar { padding: 0 16px; gap: 12px; }
+    .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .activity-row { grid-template-columns: 1fr 1fr 100px; }
+    .activity-row > div:nth-child(4),
+    .activity-row > div:nth-child(5) { display: none; }
+    .page-header { flex-wrap: wrap; gap: 10px; }
+    .filter-bar { flex-wrap: wrap; gap: 10px; }
+    .filter-bar input { min-width: unset; flex: 1 1 200px; }
+    .filter-bar select { flex: 1 1 140px; }
+    .add-student-row { flex-wrap: wrap; }
+    .add-student-row input { flex: 1 1 160px; min-width: 0; }
+    .class-header-card { flex-wrap: wrap; gap: 12px; }
+    .class-header-card .btn { margin-left: 0 !important; }
+    .modal { max-height: 90vh; overflow-y: auto; }
+  }
+
+  /* ── MOBILE (≤600px) ── */
+  @media (max-width: 600px) {
+    .page { padding: 14px 14px 88px; }
+    .topbar { height: 54px; padding: 0 12px; }
+    .topbar-title { font-size: 15px; }
+    .topbar-date { display: none; }
+    #bottom-nav { display: block; }
+
+    /* Dashboard */
+    .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .stat-card { padding: 14px 12px; }
+    .stat-card .stat-icon { font-size: 22px; margin-bottom: 8px; }
+    .stat-card .stat-value { font-size: 26px; }
+    .stat-card .stat-label { font-size: 11px; }
+    .section-title { font-size: 16px; margin-bottom: 12px; }
+
+    /* Activity rows → stacked cards */
+    .recent-activity { background: none; border: none; box-shadow: none; gap: 0; }
+    .activity-row.header { display: none; }
+    .activity-row {
+      display: flex; flex-direction: column; gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+    }
+    .activity-row > div:nth-child(4),
+    .activity-row > div:nth-child(5) { display: flex; }
+    .activity-row > div:nth-child(3) { order: -1; }
+
+    /* Book table → stacked cards */
+    .books-table-wrap { background: none; border: none; box-shadow: none; overflow: visible; }
+    .scroll-table { overflow: visible; }
+    .books-table thead { display: none; }
+    .books-table, .books-table tbody { display: block; width: 100%; }
+    .books-table tr {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .books-table tr.overdue { border-left: 3px solid var(--danger); }
+    .books-table td {
+      display: flex; flex-direction: column;
+      padding: 4px 0;
+      border: none;
+      font-size: 13px;
+    }
+    .books-table td:empty { display: none; }
+    .books-table td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+    .books-table td:first-child { font-size: 14px; font-weight: 600; }
+    .books-table td:first-child::before { display: none; }
+    .books-table td:last-child { margin-top: 8px; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .books-table td:last-child::before { display: none; }
+    .books-table td:last-child .btn { flex: 1 1 auto; justify-content: center; }
+
+    /* Modals full-screen on mobile */
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 20px 20px 0 0;
+      padding: 24px 20px env(safe-area-inset-bottom, 16px);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-title { font-size: 17px; }
+    .modal-actions { position: sticky; bottom: 0; background: var(--surface); padding-top: 12px; margin-bottom: -4px; }
+
+    /* Class header */
+    .class-header-card { padding: 14px; flex-wrap: wrap; gap: 10px; }
+    .class-header-info h2 { font-size: 18px; }
+    .class-header-info p { font-size: 12px; }
+    .class-color-dot { width: 36px; height: 36px; }
+    .class-header-card .btn { width: 100%; justify-content: center; margin-left: 0 !important; }
+
+    /* Students */
+    .student-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .student-delete { opacity: 1; }
+    .add-student-row { flex-direction: column; gap: 8px; }
+    .add-student-row input { width: 100%; min-width: 0; }
+    .add-student-row .btn { width: 100%; justify-content: center; }
+
+    /* Sub-tabs */
+    .sub-tabs { gap: 2px; }
+    .sub-tab { padding: 8px 14px; font-size: 12.5px; }
+
+    /* Page header */
+    .page-header { flex-direction: column; align-items: stretch; gap: 10px; }
+    .page-header .btn { width: 100%; justify-content: center; }
+    .filter-bar { flex-direction: column; gap: 8px; }
+    .filter-bar input, .filter-bar select { width: 100%; }
+
+    /* Buttons */
+    .btn { font-size: 13px; }
+  }
+
+  /* ── SMALL MOBILE (≤380px) ── */
+  @media (max-width: 380px) {
+    .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .student-grid { grid-template-columns: 1fr; }
+    .stat-card .stat-value { font-size: 22px; }
+    .bottom-nav-btn .bn-label { display: none; }
+    .bottom-nav-btn .bn-icon { font-size: 24px; }
+  }
+
+  /* ── PRINT STYLES ── */
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area {
+      position: fixed; inset: 0;
+      background: #fff;
+      padding: 20mm 18mm;
+      font-family: 'DM Sans', Arial, sans-serif;
+      font-size: 10pt;
+      color: #000;
+    }
   }
 </style>
 </head>
@@ -606,6 +977,9 @@
       <span class="nav-icon">📚</span> Bücherverwaltung
       <span class="nav-badge" id="badge-overdue">0</span>
     </div>
+    <div class="nav-item" onclick="showPage('catalog')">
+      <span class="nav-icon">📖</span> Bücherkatalog
+    </div>
 
     <div class="nav-section-label" style="margin-top:16px;">Klassen</div>
     <div id="class-nav-list"></div>
@@ -618,15 +992,43 @@
   </div>
 </nav>
 
+<!-- SIDEBAR OVERLAY -->
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
 <!-- MAIN -->
 <div id="main">
   <!-- TOPBAR -->
   <div class="topbar">
+    <button id="hamburger" onclick="toggleSidebar()" aria-label="Menü">
+      <span></span><span></span><span></span>
+    </button>
     <div class="topbar-title" id="topbar-title">Dashboard</div>
     <div class="topbar-right">
       <div class="topbar-date" id="topbar-date"></div>
+      <button class="notif-bell-btn" id="notif-bell" onclick="toggleNotifPanel()" aria-label="Benachrichtigungen">
+        🔔
+        <span class="notif-bell-badge" id="notif-bell-badge" style="display:none">0</span>
+      </button>
     </div>
   </div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div id="notif-panel">
+    <div class="notif-panel-header">
+      <span class="notif-panel-title">🔔 Benachrichtigungen</span>
+      <div class="notif-panel-actions">
+        <button class="notif-dismiss-all" onclick="dismissAllNotifs()">Alle gelesen</button>
+        <button class="notif-close-btn" onclick="closeNotifPanel()">✕</button>
+      </div>
+    </div>
+    <div class="notif-list" id="notif-list"></div>
+    <div class="notif-panel-footer">
+      <button class="notif-goto-btn" onclick="closeNotifPanel();showPage('books');document.getElementById('filter-status').value='overdue';renderBooksTable()">Alle überfälligen Bücher anzeigen →</button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
 
   <!-- DASHBOARD -->
   <div class="page active" id="page-dashboard">
@@ -681,6 +1083,21 @@
     </div>
   </div>
 
+  <!-- CATALOG PAGE -->
+  <div class="page" id="page-catalog">
+    <div class="page-header">
+      <div class="section-title" style="margin-bottom:0;border:none;padding:0">📖 Bücherkatalog</div>
+      <button class="btn btn-primary" onclick="openAddCatalogModal()">＋ Buch hinzufügen</button>
+    </div>
+    <div class="filter-bar" style="margin-top:16px">
+      <input type="text" id="search-catalog" placeholder="🔍 Titel, Autor oder ISBN suchen…" oninput="renderCatalogPage()">
+      <select id="filter-catalog-subject" onchange="renderCatalogPage()">
+        <option value="">Alle Fächer</option>
+      </select>
+    </div>
+    <div id="catalog-content"></div>
+  </div>
+
   <!-- CLASS PAGES rendered dynamically -->
   <div id="class-pages"></div>
 </div>
@@ -689,9 +1106,13 @@
 <div class="modal-overlay" id="modal-book">
   <div class="modal">
     <div class="modal-title">📖 Buch ausgeben</div>
+    <div class="form-group" id="book-catalog-group">
+      <label class="form-label">Aus Katalog wählen</label>
+      <select class="form-control" id="book-catalog-select"></select>
+    </div>
     <div class="form-group">
-      <label class="form-label">Buchtitel *</label>
-      <input class="form-control" id="book-title" placeholder="z.B. Mathematik 9">
+      <label class="form-label">Titel <span style="font-size:10px;color:var(--text-muted)">(oder manuell eingeben)</span></label>
+      <input class="form-control" id="book-title" placeholder="z.B. Mathematik 9" oninput="if(this.value){document.getElementById('book-catalog-select').value=''}">
     </div>
     <div class="form-group">
       <label class="form-label">ISBN / Signatur</label>
@@ -755,8 +1176,12 @@
       <input class="form-control" id="class-name" placeholder="z.B. 9a oder 10b">
     </div>
     <div class="form-group">
-      <label class="form-label">Klassenlehrer/in</label>
-      <input class="form-control" id="class-teacher" placeholder="z.B. Frau Müller">
+      <label class="form-label">Klassensprecher/in</label>
+      <input class="form-control" id="class-sprecher" placeholder="z.B. Max Mustermann">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Stv. Klassensprecher/in</label>
+      <input class="form-control" id="class-sprecher-stv" placeholder="z.B. Anna Beispiel">
     </div>
     <div class="form-group">
       <label class="form-label">Schuljahr</label>
@@ -777,13 +1202,17 @@
 <div class="modal-overlay" id="modal-class-book">
   <div class="modal">
     <div class="modal-title">📖 Buch für Klasse ausgeben</div>
+    <div class="form-group" id="cb-catalog-group">
+      <label class="form-label">Aus Katalog wählen</label>
+      <select class="form-control" id="cb-catalog-select"></select>
+    </div>
     <div class="form-group">
-      <label class="form-label">Buchtitel *</label>
-      <input class="form-control" id="cb-title" placeholder="z.B. Deutsch 8">
+      <label class="form-label">Titel <span style="font-size:10px;color:var(--text-muted)">(oder manuell eingeben)</span></label>
+      <input class="form-control" id="cb-title" placeholder="z.B. Deutsch 8" oninput="if(this.value){document.getElementById('cb-catalog-select').value=''}">
     </div>
     <div class="form-group">
       <label class="form-label">ISBN / Signatur</label>
-      <input class="form-control" id="cb-isbn" placeholder="z.B. 978-3-12-345678-9">
+      <input class="form-control" id="cb-isbn" placeholder="z.B. 978-3-12-345678-9" data-isbn-target="cb-isbn">
     </div>
     <div class="form-group">
       <label class="form-label">Schüler *</label>
@@ -812,6 +1241,7 @@
 let state = {
   classes: [],
   books: [],
+  catalog: [],
   currentClassId: null,
   returnBookId: null
 };
@@ -853,15 +1283,74 @@ function init() {
   document.getElementById('cb-due-date').value = inTwoWeeks;
 
   renderAll();
+  updateBottomNav('dashboard');
+  checkAndToastOverdue();
+  if (!state.notifications) state.notifications = [];
+}
+
+// ── DATA VERSION & MIGRATION ──
+const APP_VERSION = 5; // bump this whenever the data schema changes
+
+function migrateState(s) {
+  const v = s.version || 1;
+
+  // v1 → v2: classes got 'students' array
+  if (v < 2) {
+    (s.classes || []).forEach(cls => {
+      if (!cls.students) cls.students = [];
+    });
+  }
+
+  // v2 → v3: books got 'condition' field
+  if (v < 3) {
+    (s.books || []).forEach(b => {
+      if (b.condition === undefined) b.condition = '';
+    });
+  }
+
+  // v3 → v4: classes: teacher → sprecher + sprecherStv
+  if (v < 4) {
+    (s.classes || []).forEach(cls => {
+      // preserve old teacher value as sprecher if it exists
+      if (cls.teacher !== undefined) {
+        if (!cls.sprecher) cls.sprecher = cls.teacher;
+        delete cls.teacher;
+      }
+      if (!cls.sprecher)    cls.sprecher    = '';
+      if (!cls.sprecherStv) cls.sprecherStv = '';
+    });
+  }
+
+  // v4 → v5: global catalog added
+  if (v < 5) {
+    if (!s.catalog) s.catalog = [];
+  }
+
+  // Always ensure notifications array exists
+  if (!s.notifications) s.notifications = [];
+
+  s.version = APP_VERSION;
+  return s;
 }
 
 function loadState() {
   const saved = localStorage.getItem('sekretariat_state');
   if (saved) {
-    try { state = JSON.parse(saved); } catch(e) {}
+    try {
+      const parsed = JSON.parse(saved);
+      state = migrateState(parsed);
+      // Persist the migrated state immediately
+      localStorage.setItem('sekretariat_state', JSON.stringify(state));
+    } catch(e) {
+      console.warn('Fehler beim Laden der gespeicherten Daten:', e);
+    }
   }
-  if (!state.classes) state.classes = [];
-  if (!state.books) state.books = [];
+  // Safety defaults (in case state is still empty)
+  if (!state.classes)       state.classes       = [];
+  if (!state.books)         state.books         = [];
+  if (!state.catalog)       state.catalog       = [];
+  if (!state.notifications) state.notifications = [];
+  state.version = APP_VERSION;
 }
 
 function saveState() {
@@ -875,10 +1364,15 @@ function renderAll() {
   renderDashboard();
   updateFilterClassSelect();
   updateBadge();
+  renderNotifPanel();
+  if (document.getElementById('page-catalog')?.classList.contains('active')) {
+    renderCatalogPage();
+  }
 }
 
 // ── NAVIGATION ──
 function showPage(pageId, classId) {
+  closeSidebar();
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelectorAll('.nav-class-item').forEach(n => n.classList.remove('active'));
@@ -893,6 +1387,10 @@ function showPage(pageId, classId) {
     document.querySelector('.nav-item[onclick*="books"]').classList.add('active');
     document.getElementById('topbar-title').textContent = 'Bücherverwaltung';
     renderBooksTable();
+  } else if (pageId === 'catalog') {
+    document.querySelector('.nav-item[onclick*="catalog"]').classList.add('active');
+    document.getElementById('topbar-title').textContent = 'Bücherkatalog';
+    renderCatalogPage();
   } else if (pageId === 'class' && classId) {
     state.currentClassId = classId;
     const cls = state.classes.find(c => c.id === classId);
@@ -903,12 +1401,35 @@ function showPage(pageId, classId) {
       renderClassPage(classId);
     }
   }
+  updateBottomNav(pageId);
+}
+
+function openClassPickerSheet() {
+  const list = document.getElementById('class-sheet-list');
+  if (!state.classes.length) {
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">Noch keine Klassen angelegt.</div>';
+  } else {
+    list.innerHTML = state.classes.map(cls => `
+      <div onclick="closeClassSheet();showPage('class','${cls.id}')" style="display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:10px;cursor:pointer;transition:background 0.15s" onmouseenter="this.style.background='var(--surface2)'" onmouseleave="this.style.background=''">
+        <span style="width:12px;height:12px;border-radius:50%;background:${cls.color};flex-shrink:0"></span>
+        <span style="font-weight:500;font-size:15px">Klasse ${cls.name}</span>
+        ${cls.sprecher ? `<span style="font-size:12px;color:var(--text-muted);margin-left:auto">KS: ${cls.sprecher}</span>` : ''}
+      </div>
+    `).join('');
+  }
+  document.getElementById('class-sheet').style.display = 'block';
+  document.getElementById('class-sheet-overlay').style.display = 'block';
+}
+function closeClassSheet() {
+  document.getElementById('class-sheet').style.display = 'none';
+  document.getElementById('class-sheet-overlay').style.display = 'none';
 }
 
 // ── CLASSES ──
 function openAddClassModal() {
   document.getElementById('class-name').value = '';
-  document.getElementById('class-teacher').value = '';
+  document.getElementById('class-sprecher').value = '';
+  document.getElementById('class-sprecher-stv').value = '';
   document.getElementById('class-year').value = '';
   document.getElementById('modal-class').classList.add('open');
 }
@@ -919,7 +1440,8 @@ function addClass() {
   const cls = {
     id: 'cls_' + Date.now(),
     name,
-    teacher: document.getElementById('class-teacher').value.trim(),
+    sprecher: document.getElementById('class-sprecher').value.trim(),
+    sprecherStv: document.getElementById('class-sprecher-stv').value.trim(),
     year: document.getElementById('class-year').value.trim(),
     color: selectedColor,
     createdAt: new Date().toISOString()
@@ -1045,7 +1567,7 @@ function renderClassPage(classId, tab) {
       <div class="class-header-info">
         <h2>Klasse ${cls.name}</h2>
         <p>
-          ${cls.teacher ? '👩‍🏫 ' + cls.teacher + ' &nbsp;·&nbsp;' : ''}
+          ${cls.sprecher ? '🎤 KS: ' + cls.sprecher + ' &nbsp;·&nbsp;' : ''}${cls.sprecherStv ? '🎤 Stv: ' + cls.sprecherStv + ' &nbsp;·&nbsp;' : ''}
           ${cls.year ? '📅 ' + cls.year + ' &nbsp;·&nbsp;' : ''}
           👥 ${cls.students.length} Schüler &nbsp;·&nbsp;
           📚 ${classBooks.length} Bücher &nbsp;·&nbsp;
@@ -1054,7 +1576,10 @@ function renderClassPage(classId, tab) {
           ${overdueCount > 0 ? `&nbsp;·&nbsp; <span style="color:var(--danger)">⚠️ ${overdueCount} überfällig</span>` : ''}
         </p>
       </div>
-      <button class="btn btn-primary" style="margin-left:auto" onclick="openClassBookModal('${classId}')">＋ Buch ausgeben</button>
+      <div style="display:flex;gap:8px;margin-left:auto;flex-shrink:0">
+        <button class="btn btn-secondary" onclick="printClassList('${classId}')">🖨️ Drucken</button>
+        <button class="btn btn-primary" onclick="openClassBookModal('${classId}')">＋ Buch ausgeben</button>
+      </div>
     </div>
 
     <div class="sub-tabs">
@@ -1112,6 +1637,20 @@ function openClassBookModal(classId) {
   document.getElementById('cb-isbn').value = '';
   document.getElementById('cb-lend-date').value = toDateInput(new Date());
   document.getElementById('cb-due-date').value = toDateInput(new Date(Date.now()+14*86400000));
+  // Catalog select
+  const cbCatSel = document.getElementById('cb-catalog-select');
+  buildCatalogSelect(cbCatSel, document.getElementById('cb-title'));
+  if (cbCatSel) cbCatSel.onchange = function() {
+    if (this.value) {
+      document.getElementById('cb-title').value = '';
+      const opt = this.options[this.selectedIndex];
+      if (opt.dataset.isbn) document.getElementById('cb-isbn').value = opt.dataset.isbn;
+      else document.getElementById('cb-isbn').value = '';
+    }
+  };
+  // Show/hide catalog group based on catalog content
+  const cbCatGroup = document.getElementById('cb-catalog-group');
+  if (cbCatGroup) cbCatGroup.style.display = state.catalog.length > 0 ? 'block' : 'none';
 
   // Populate student dropdown
   const cls = state.classes.find(c => c.id === classId);
@@ -1137,7 +1676,8 @@ function openClassBookModal(classId) {
 }
 
 function addClassBook() {
-  const title = document.getElementById('cb-title').value.trim();
+  const catVal = document.getElementById('cb-catalog-select')?.value || '';
+  const title = catVal || document.getElementById('cb-title').value.trim();
   const lendDate = document.getElementById('cb-lend-date').value;
   const selVal = document.getElementById('cb-student-select').value;
   const manVal = document.getElementById('cb-student-manual').value.trim();
@@ -1171,6 +1711,19 @@ function openAddBookModal() {
   document.getElementById('book-class').value = '';
   document.getElementById('book-lend-date').value = toDateInput(new Date());
   document.getElementById('book-due-date').value = toDateInput(new Date(Date.now()+14*86400000));
+  // Catalog select
+  const bkCatSel = document.getElementById('book-catalog-select');
+  buildCatalogSelect(bkCatSel, document.getElementById('book-title'));
+  if (bkCatSel) bkCatSel.onchange = function() {
+    if (this.value) {
+      document.getElementById('book-title').value = '';
+      const opt = this.options[this.selectedIndex];
+      if (opt.dataset.isbn) document.getElementById('book-isbn').value = opt.dataset.isbn;
+      else document.getElementById('book-isbn').value = '';
+    }
+  };
+  const bkCatGroup = document.getElementById('book-catalog-group');
+  if (bkCatGroup) bkCatGroup.style.display = state.catalog.length > 0 ? 'block' : 'none';
   document.getElementById('modal-book').classList.add('open');
 }
 
@@ -1181,7 +1734,8 @@ function updateBookClassSelect() {
 }
 
 function addBook() {
-  const title = document.getElementById('book-title').value.trim();
+  const bkCatVal = document.getElementById('book-catalog-select')?.value || '';
+  const title = bkCatVal || document.getElementById('book-title').value.trim();
   const student = document.getElementById('book-student').value.trim();
   const lendDate = document.getElementById('book-lend-date').value;
   if (!title || !student || !lendDate) { alert('Bitte alle Pflichtfelder ausfüllen.'); return; }
@@ -1226,6 +1780,10 @@ function confirmReturn() {
   book.returnDate = date;
   book.condition = document.getElementById('return-condition').value;
   book.status = 'returned';
+  // Remove overdue notification for this book
+  if (state.notifications) {
+    state.notifications = state.notifications.filter(n => n.bookId !== state.returnBookId);
+  }
   saveState();
   closeModal('modal-return');
   renderAll();
@@ -1264,13 +1822,13 @@ function renderBookRow(b, showClass=true) {
         <strong>${b.title}</strong>
         ${b.isbn ? `<br><span style="font-size:11px;color:var(--text-muted)">${b.isbn}</span>` : ''}
       </td>
-      <td>${b.student}</td>
-      ${showClass ? `<td>${b.classId ? `<span class="tag">${getClassName(b.classId)}</span>` : '–'}</td>` : ''}
-      <td>${fmtDate(b.lendDate)}</td>
-      <td>${b.dueDate ? fmtDate(b.dueDate) : '–'}</td>
-      <td>${b.returnDate ? `<strong>${fmtDate(b.returnDate)}</strong>` : '–'}</td>
-      ${!showClass ? `<td>${b.condition || '–'}</td>` : ''}
-      <td>${statusBadge(st)}</td>
+      <td data-label="Schüler">${b.student}</td>
+      ${showClass ? `<td data-label="Klasse">${b.classId ? `<span class="tag">${getClassName(b.classId)}</span>` : '–'}</td>` : ''}
+      <td data-label="Ausgabedatum">${fmtDate(b.lendDate)}</td>
+      <td data-label="Rückgabe bis">${b.dueDate ? fmtDate(b.dueDate) : '–'}</td>
+      <td data-label="Eingangsdatum">${b.returnDate ? `<strong>${fmtDate(b.returnDate)}</strong>` : '–'}</td>
+      ${!showClass ? `<td data-label="Zustand">${b.condition || '–'}</td>` : ''}
+      <td data-label="Status">${statusBadge(st)}</td>
       <td>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${b.status !== 'returned' ? `<button class="btn btn-sm btn-primary" onclick="openReturnModal('${b.id}')">✅ Rückgabe</button>` : ''}
@@ -1396,8 +1954,652 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
   el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
 });
 
+// ── SIDEBAR TOGGLE ──
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  const hb = document.getElementById('hamburger');
+  sb.classList.toggle('open');
+  ov.classList.toggle('open');
+  hb.classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+// ── BOTTOM NAV ──
+function bnNav(pageId) {
+  showPage(pageId);
+  updateBottomNav(pageId);
+}
+
+function updateBottomNav(pageId) {
+  document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
+  const map = { dashboard: 'bn-dashboard', books: 'bn-books', class: 'bn-classes' };
+  const id = map[pageId] || null;
+  if (id) document.getElementById(id)?.classList.add('active');
+  // update overdue badge
+  const overdue = state.books.filter(b => getStatus(b) === 'overdue').length;
+  const bb = document.getElementById('bn-badge');
+  if (bb) { bb.textContent = overdue; bb.style.display = overdue > 0 ? '' : 'none'; }
+}
+
+function openClassSheet() {
+  const list = document.getElementById('class-sheet-list');
+  if (!list) return;
+  list.innerHTML = '';
+  if (state.classes.length === 0) {
+    list.innerHTML = '<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:16px 0">Noch keine Klassen angelegt.</p>';
+  } else {
+    state.classes.forEach(cls => {
+      const item = document.createElement('div');
+      item.style.cssText = 'display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:10px;cursor:pointer;transition:background 0.15s';
+      item.innerHTML = `
+        <span style="width:10px;height:10px;border-radius:50%;background:${cls.color};flex-shrink:0"></span>
+        <span style="font-size:15px;font-weight:500">${cls.name}</span>
+        ${cls.sprecher ? `<span style="font-size:12px;color:var(--text-muted);margin-left:auto">KS: ${cls.sprecher}</span>` : ''}
+      `;
+      item.onmouseenter = () => item.style.background = 'var(--surface2)';
+      item.onmouseleave = () => item.style.background = '';
+      item.onclick = () => { closeClassSheet(); showPage('class', cls.id); updateBottomNav('class'); };
+      list.appendChild(item);
+    });
+  }
+  document.getElementById('class-sheet').style.display = 'block';
+  document.getElementById('class-sheet-overlay').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('class-sheet').style.transform = 'translateY(0)';
+  }, 10);
+}
+
+function closeClassSheet() {
+  document.getElementById('class-sheet').style.display = 'none';
+  document.getElementById('class-sheet-overlay').style.display = 'none';
+}
+
+
+// ── NOTIFICATION SYSTEM ──
+// State stored in state.notifications: [{id, type, title, desc, bookId, createdAt, read}]
+
+function buildOverdueNotifications() {
+  if (!state.notifications) state.notifications = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  state.books.forEach(b => {
+    if (b.status === 'returned') return;
+    if (!b.dueDate) return;
+    const due = new Date(b.dueDate); due.setHours(0,0,0,0);
+    const diffDays = Math.floor((today - due) / 86400000);
+    if (diffDays <= 0) return;
+
+    // Check if we already have a notification for this book's current overdue state
+    const existing = state.notifications.find(n => n.bookId === b.id && n.type === 'overdue');
+    if (existing) {
+      // Update daysLate in case it changed
+      existing.daysLate = diffDays;
+      existing.desc = `${b.student} · ${getClassName(b.classId)} · seit ${diffDays} Tag${diffDays !== 1 ? 'en' : ''} überfällig`;
+    } else {
+      state.notifications.unshift({
+        id: 'notif_' + b.id,
+        type: 'overdue',
+        title: `📚 „${b.title}" nicht zurückgegeben`,
+        desc: `${b.student} · ${getClassName(b.classId)} · seit ${diffDays} Tag${diffDays !== 1 ? 'en' : ''} überfällig`,
+        bookId: b.id,
+        createdAt: new Date().toISOString(),
+        daysLate: diffDays,
+        read: false
+      });
+    }
+  });
+
+  // Also add warning notifications (1 day before due)
+  state.books.forEach(b => {
+    if (b.status === 'returned') return;
+    if (!b.dueDate) return;
+    const due = new Date(b.dueDate); due.setHours(0,0,0,0);
+    const diffDays = Math.floor((due - today) / 86400000);
+    if (diffDays !== 1) return;
+    const warnId = 'warn_' + b.id;
+    if (state.notifications.find(n => n.id === warnId)) return;
+    state.notifications.unshift({
+      id: warnId,
+      type: 'warning',
+      title: `⚠️ Rückgabe morgen fällig`,
+      desc: `„${b.title}" · ${b.student} · ${getClassName(b.classId)}`,
+      bookId: b.id,
+      createdAt: new Date().toISOString(),
+      daysLate: 0,
+      read: false
+    });
+  });
+
+  // Remove notifications for returned books
+  state.notifications = state.notifications.filter(n => {
+    const book = state.books.find(b => b.id === n.bookId);
+    return book && book.status !== 'returned';
+  });
+
+  saveState();
+}
+
+function renderNotifPanel() {
+  buildOverdueNotifications();
+  const list = document.getElementById('notif-list');
+  const unread = state.notifications.filter(n => !n.read);
+
+  // Update bell badge
+  const badge = document.getElementById('notif-bell-badge');
+  if (badge) {
+    if (unread.length > 0) {
+      badge.textContent = unread.length > 9 ? '9+' : unread.length;
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  if (!list) return;
+
+  if (state.notifications.length === 0) {
+    list.innerHTML = `<div class="notif-empty"><div class="notif-empty-icon">✅</div>Keine Benachrichtigungen.<br>Alle Bücher sind rechtzeitig zurückgegeben.</div>`;
+    return;
+  }
+
+  // Sort: unread first, then by daysLate desc
+  const sorted = [...state.notifications].sort((a, b) => {
+    if (a.read !== b.read) return a.read ? 1 : -1;
+    return (b.daysLate || 0) - (a.daysLate || 0);
+  });
+
+  list.innerHTML = sorted.map(n => {
+    const iconClass = n.type === 'overdue' ? '' : 'warn';
+    const icon = n.type === 'overdue' ? '📕' : '⏰';
+    return `
+      <div class="notif-item ${n.read ? '' : 'unread'}" onclick="notifClick('${n.id}')">
+        <div class="notif-item-icon ${iconClass}">${icon}</div>
+        <div class="notif-item-body">
+          <div class="notif-item-title">${n.title}</div>
+          <div class="notif-item-desc">${n.desc}</div>
+          <div class="notif-item-time">${fmtDateTime(n.createdAt)}</div>
+        </div>
+        <button class="notif-item-dismiss" onclick="event.stopPropagation();dismissNotif('${n.id}')" title="Entfernen">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function notifClick(notifId) {
+  const n = state.notifications.find(x => x.id === notifId);
+  if (!n) return;
+  n.read = true;
+  saveState();
+  renderNotifPanel();
+  closeNotifPanel();
+  // Navigate to books, filter overdue
+  showPage('books');
+  const fs = document.getElementById('filter-status');
+  if (fs) { fs.value = 'overdue'; renderBooksTable(); }
+}
+
+function dismissNotif(notifId) {
+  state.notifications = state.notifications.filter(n => n.id !== notifId);
+  saveState();
+  renderNotifPanel();
+}
+
+function dismissAllNotifs() {
+  state.notifications.forEach(n => n.read = true);
+  saveState();
+  renderNotifPanel();
+}
+
+function toggleNotifPanel() {
+  const panel = document.getElementById('notif-panel');
+  if (panel.classList.contains('open')) {
+    closeNotifPanel();
+  } else {
+    renderNotifPanel();
+    // mark all as read after 2s
+    panel.classList.add('open');
+    setTimeout(() => {
+      state.notifications.forEach(n => n.read = true);
+      saveState();
+      renderNotifPanel();
+    }, 2000);
+  }
+}
+
+function closeNotifPanel() {
+  document.getElementById('notif-panel')?.classList.remove('open');
+}
+
+// Close panel when clicking outside
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  const bell = document.getElementById('notif-bell');
+  if (panel && panel.classList.contains('open')) {
+    if (!panel.contains(e.target) && e.target !== bell && !bell.contains(e.target)) {
+      closeNotifPanel();
+    }
+  }
+});
+
+function showToast(title, desc, type = 'danger') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const toast = document.createElement('div');
+  toast.className = `toast ${type === 'warning' ? 'warn' : ''}`;
+  toast.innerHTML = `
+    <span class="toast-icon">${type === 'warning' ? '⏰' : '📕'}</span>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
+    </div>
+    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+  `;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('fade-out');
+    setTimeout(() => toast.remove(), 400);
+  }, 5000);
+}
+
+function checkAndToastOverdue() {
+  buildOverdueNotifications();
+  renderNotifPanel();
+
+  const overdue = state.books.filter(b => getStatus(b) === 'overdue');
+  const warnTomorrow = state.books.filter(b => {
+    if (b.status === 'returned' || !b.dueDate) return false;
+    const due = new Date(b.dueDate); due.setHours(0,0,0,0);
+    const today = new Date(); today.setHours(0,0,0,0);
+    return Math.floor((due - today) / 86400000) === 1;
+  });
+
+  if (overdue.length > 0) {
+    setTimeout(() => {
+      showToast(
+        `${overdue.length} Buch${overdue.length > 1 ? 'er' : ''} überfällig`,
+        overdue.slice(0,2).map(b => `„${b.title}" (${b.student})`).join(', ') + (overdue.length > 2 ? ` +${overdue.length-2} weitere` : ''),
+        'danger'
+      );
+    }, 1200);
+  } else if (warnTomorrow.length > 0) {
+    setTimeout(() => {
+      showToast(
+        `${warnTomorrow.length} Buch${warnTomorrow.length > 1 ? 'er' : ''} morgen fällig`,
+        warnTomorrow.map(b => `„${b.title}" (${b.student})`).join(', '),
+        'warning'
+      );
+    }, 1200);
+  }
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const today = new Date();
+  const isToday = d.toDateString() === today.toDateString();
+  if (isToday) return 'Heute, ' + d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) + ' Uhr';
+  return d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'});
+}
+
+
+
+// ── PRINT ──
+function printClassList(classId) {
+  const cls = state.classes.find(c => c.id === classId);
+  if (!cls) return;
+  const books = state.books.filter(b => b.classId === classId);
+  const now = new Date();
+  const dateFmt = d => {
+    if (!d) return '';
+    const [y,m,day] = d.split('-');
+    return `${day}.${m}.${y}`;
+  };
+
+  const rows = books.map((b, i) => {
+    const st = getStatus(b);
+    const stLabel = st === 'returned' ? 'Zurückgegeben' : st === 'overdue' ? 'Überfällig' : 'Ausgeliehen';
+    return `
+      <tr style="page-break-inside:avoid">
+        <td style="padding:7px 8px;border:1px solid #ccc;font-weight:600">${b.title}${b.isbn ? '<br><span style=\'font-size:8pt;color:#666\'>' + b.isbn + '</span>' : ''}</td>
+        <td style="padding:7px 8px;border:1px solid #ccc">${b.student}</td>
+        <td style="padding:7px 8px;border:1px solid #ccc;white-space:nowrap">${dateFmt(b.lendDate)}</td>
+        <td style="padding:7px 8px;border:1px solid #ccc;white-space:nowrap">${dateFmt(b.dueDate)}</td>
+        <td style="padding:7px 8px;border:1px solid #ccc;text-align:center">${b.returnDate ? dateFmt(b.returnDate) : ''}</td>
+        <td style="padding:7px 8px;border:1px solid #ccc">${stLabel}</td>
+        <td style="padding:7px 8px;border:1px solid #ccc;min-width:70px">
+          <div style="border-bottom:1px solid #555;height:28px;margin-top:4px"></div>
+        </td>
+        <td style="padding:7px 8px;border:1px solid #ccc;min-width:70px">
+          <div style="border-bottom:1px solid #555;height:28px;margin-top:4px"></div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  const outCount = books.filter(b => b.status !== 'returned').length;
+  const retCount = books.filter(b => b.status === 'returned').length;
+  const overdueCount = books.filter(b => getStatus(b) === 'overdue').length;
+
+  const html = `
+    <div id="print-area">
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6mm;border-bottom:2px solid #2D5016;padding-bottom:4mm">
+        <div>
+          <h1 style="font-family:'Playfair Display',serif;font-size:18pt;color:#2D5016;margin:0 0 2mm 0">Bücherliste – Klasse ${cls.name}</h1>
+          <p style="margin:0;font-size:9pt;color:#555">
+            Schuljahr: ${cls.year || '–'} &nbsp;|&nbsp;
+            Klassensprecher/in: ${cls.sprecher || '–'} &nbsp;|&nbsp;
+            Stv.: ${cls.sprecherStv || '–'}
+          </p>
+        </div>
+        <div style="text-align:right;font-size:9pt;color:#555">
+          <div>Druckdatum: ${now.toLocaleDateString('de-DE', {day:'2-digit',month:'2-digit',year:'numeric'})}</div>
+          <div style="margin-top:2mm">
+            📚 ${books.length} Bücher &nbsp;|&nbsp;
+            📤 ${outCount} ausgeliehen &nbsp;|&nbsp;
+            ✅ ${retCount} zurück
+            ${overdueCount > 0 ? ` &nbsp;|&nbsp; ⚠️ ${overdueCount} überfällig` : ''}
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      ${books.length === 0 ? '<p style="color:#666;text-align:center;padding:20mm 0">Keine Bücher in dieser Klasse eingetragen.</p>' : `
+      <table style="width:100%;border-collapse:collapse;font-size:9pt">
+        <thead>
+          <tr style="background:#2D5016;color:#fff">
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left">Buch / ISBN</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left">Schüler/in</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left;white-space:nowrap">Ausgabe</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left;white-space:nowrap">Fällig bis</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left;white-space:nowrap">Eingang</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left">Status</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:center">Unterschrift<br>Ausgabe</th>
+            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:center">Unterschrift<br>Rückgabe</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      `}
+
+      <!-- Signature blocks -->
+      <div style="margin-top:14mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12mm">
+        <div>
+          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
+          <div style="border-bottom:1px solid #333;height:22px"></div>
+          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift Klassensprecher/in</p>
+        </div>
+        <div>
+          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
+          <div style="border-bottom:1px solid #333;height:22px"></div>
+          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift Stv. Klassensprecher/in</p>
+        </div>
+        <div>
+          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
+          <div style="border-bottom:1px solid #333;height:22px"></div>
+          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift Sekretariat</p>
+        </div>
+      </div>
+
+      <p style="margin-top:8mm;font-size:7.5pt;color:#aaa;text-align:center">Sekretariat Pro · Klasse ${cls.name} · ${now.toLocaleDateString('de-DE')}</p>
+    </div>
+  `;
+
+  const win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write(`<!DOCTYPE html><html lang="de"><head>
+    <meta charset="UTF-8">
+    <title>Bücherliste Klasse ${cls.name}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'DM Sans', Arial, sans-serif; background: #fff; }
+      @media print {
+        @page { margin: 15mm 18mm; size: A4 landscape; }
+        .no-print { display: none !important; }
+      }
+    </style>
+  </head><body>
+    <div class="no-print" style="background:#2D5016;color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center">
+      <strong>Vorschau – Bücherliste Klasse ${cls.name}</strong>
+      <button onclick="window.print()" style="margin-left:auto;background:#fff;color:#2D5016;border:none;padding:7px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px">🖨️ Jetzt drucken</button>
+      <button onclick="window.close()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px">✕ Schließen</button>
+    </div>
+    ${html}
+  </body></html>`);
+  win.document.close();
+}
+
+
+// ── BÜCHERKATALOG ──
+
+function renderCatalogPage() {
+  const search = (document.getElementById('search-catalog')?.value || '').toLowerCase();
+  const subjectFilter = document.getElementById('filter-catalog-subject')?.value || '';
+
+  // Populate subject filter
+  const subjects = [...new Set(state.catalog.map(b => b.subject).filter(Boolean))].sort();
+  const subSel = document.getElementById('filter-catalog-subject');
+  if (subSel) {
+    const prev = subSel.value;
+    subSel.innerHTML = '<option value="">Alle Fächer</option>';
+    subjects.forEach(s => subSel.innerHTML += `<option value="${s}" ${s === prev ? 'selected' : ''}>${s}</option>`);
+  }
+
+  let books = [...state.catalog];
+  if (search) books = books.filter(b =>
+    b.title.toLowerCase().includes(search) ||
+    (b.author||'').toLowerCase().includes(search) ||
+    (b.isbn||'').toLowerCase().includes(search) ||
+    (b.subject||'').toLowerCase().includes(search)
+  );
+  if (subjectFilter) books = books.filter(b => b.subject === subjectFilter);
+  books.sort((a, b) => a.title.localeCompare(b.title, 'de'));
+
+  const el = document.getElementById('catalog-content');
+  if (!el) return;
+
+  if (state.catalog.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>Noch keine Bücher im Katalog.<br>Klicke auf „Buch hinzufügen" um zu beginnen.</p></div>`;
+    return;
+  }
+  if (books.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>Keine Bücher gefunden.</p></div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px">${books.length} Buch${books.length!==1?'er':''} gefunden · ${state.catalog.length} im Katalog</div>
+    <div class="books-table-wrap scroll-table">
+      <table class="books-table">
+        <thead>
+          <tr>
+            <th>Titel</th>
+            <th>Autor/in</th>
+            <th>ISBN / Signatur</th>
+            <th>Fach</th>
+            <th style="text-align:center">Exemplare</th>
+            <th>Bemerkung</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${books.map(b => `
+            <tr>
+              <td data-label="Titel"><strong>${b.title}</strong></td>
+              <td data-label="Autor">${b.author || '–'}</td>
+              <td data-label="ISBN">${b.isbn ? `<span style="font-size:11px;color:var(--text-muted)">${b.isbn}</span>` : '–'}</td>
+              <td data-label="Fach">${b.subject ? `<span class="tag">${b.subject}</span>` : '–'}</td>
+              <td data-label="Exemplare" style="text-align:center">
+                <span style="background:var(--accent-light);color:var(--accent);border-radius:20px;padding:2px 10px;font-weight:600;font-size:13px">${b.copies || 1}</span>
+              </td>
+              <td data-label="Bemerkung" style="font-size:12px;color:var(--text-muted)">${b.note || '–'}</td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn btn-sm btn-secondary" onclick="openEditCatalogModal('${b.id}')">✏️ Bearbeiten</button>
+                  <button class="btn btn-sm btn-secondary" style="color:var(--danger)" onclick="deleteCatalogBook('${b.id}')">🗑</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function openAddCatalogModal() {
+  document.getElementById('catalog-edit-id').value = '';
+  document.getElementById('modal-catalog-title').textContent = '📖 Buch zum Katalog hinzufügen';
+  document.getElementById('cat-title').value = '';
+  document.getElementById('cat-author').value = '';
+  document.getElementById('cat-isbn').value = '';
+  document.getElementById('cat-subject').value = '';
+  document.getElementById('cat-copies').value = '1';
+  document.getElementById('cat-note').value = '';
+  document.getElementById('modal-catalog').classList.add('open');
+  setTimeout(() => document.getElementById('cat-title').focus(), 80);
+}
+
+function openEditCatalogModal(id) {
+  const b = state.catalog.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('catalog-edit-id').value = id;
+  document.getElementById('modal-catalog-title').textContent = '✏️ Buch bearbeiten';
+  document.getElementById('cat-title').value = b.title;
+  document.getElementById('cat-author').value = b.author || '';
+  document.getElementById('cat-isbn').value = b.isbn || '';
+  document.getElementById('cat-subject').value = b.subject || '';
+  document.getElementById('cat-copies').value = b.copies || 1;
+  document.getElementById('cat-note').value = b.note || '';
+  document.getElementById('modal-catalog').classList.add('open');
+}
+
+function saveCatalogBook() {
+  const title = document.getElementById('cat-title').value.trim();
+  if (!title) { alert('Bitte Titel eingeben.'); return; }
+  const editId = document.getElementById('catalog-edit-id').value;
+  const data = {
+    title,
+    author:  document.getElementById('cat-author').value.trim(),
+    isbn:    document.getElementById('cat-isbn').value.trim(),
+    subject: document.getElementById('cat-subject').value.trim(),
+    copies:  parseInt(document.getElementById('cat-copies').value) || 1,
+    note:    document.getElementById('cat-note').value.trim(),
+  };
+  if (editId) {
+    const idx = state.catalog.findIndex(x => x.id === editId);
+    if (idx > -1) state.catalog[idx] = { ...state.catalog[idx], ...data };
+  } else {
+    state.catalog.push({ id: 'cat_' + Date.now(), ...data });
+  }
+  saveState();
+  closeModal('modal-catalog');
+  renderCatalogPage();
+}
+
+function deleteCatalogBook(id) {
+  if (!confirm('Buch aus dem Katalog entfernen?')) return;
+  state.catalog = state.catalog.filter(x => x.id !== id);
+  saveState();
+  renderCatalogPage();
+}
+
+// Build catalog select for book-issue modals
+function buildCatalogSelect(selectEl, inputEl) {
+  if (!selectEl) return;
+  const books = [...state.catalog].sort((a, b) => a.title.localeCompare(b.title, 'de'));
+  selectEl.innerHTML = '<option value="">– Aus Katalog wählen –</option>';
+  books.forEach(b => {
+    const label = b.title + (b.isbn ? ` (${b.isbn})` : '') + (b.subject ? ` · ${b.subject}` : '');
+    selectEl.innerHTML += `<option value="${b.title}" data-isbn="${b.isbn||''}">${label}</option>`;
+  });
+  selectEl.onchange = function() {
+    if (this.value && inputEl) {
+      inputEl.value = '';
+      // auto-fill ISBN if available
+      const opt = this.options[this.selectedIndex];
+      const isbnField = document.getElementById(inputEl.dataset.isbnTarget);
+      if (isbnField && opt.dataset.isbn) isbnField.value = opt.dataset.isbn;
+    }
+  };
+}
+
+
 // ── START ──
 init();
 </script>
+
+<!-- CLASS PICKER BOTTOM SHEET (mobile) -->
+<div id="class-sheet-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:300;backdrop-filter:blur(2px)" onclick="closeClassSheet()"></div>
+<div id="class-sheet" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-radius:20px 20px 0 0;z-index:301;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:70vh;overflow-y:auto;box-shadow:0 -8px 32px rgba(0,0,0,0.15)">
+  <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px"></div>
+  <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--accent);margin-bottom:14px">Klassen</div>
+  <div id="class-sheet-list"></div>
+  <button class="btn btn-secondary" style="width:100%;margin-top:12px;justify-content:center" onclick="closeClassSheet();openAddClassModal()">＋ Neue Klasse</button>
+</div>
+
+
+<!-- MODAL: Katalog-Buch hinzufügen/bearbeiten -->
+<div class="modal-overlay" id="modal-catalog">
+  <div class="modal">
+    <div class="modal-title" id="modal-catalog-title">📖 Buch zum Katalog hinzufügen</div>
+    <input type="hidden" id="catalog-edit-id">
+    <div class="form-group">
+      <label class="form-label">Titel *</label>
+      <input class="form-control" id="cat-title" placeholder="z.B. Mathematik 9">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Autor/in</label>
+      <input class="form-control" id="cat-author" placeholder="z.B. Max Mustermann">
+    </div>
+    <div class="form-group">
+      <label class="form-label">ISBN / Signatur</label>
+      <input class="form-control" id="cat-isbn" placeholder="z.B. 978-3-12-345678-9">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fach / Kategorie</label>
+      <input class="form-control" id="cat-subject" placeholder="z.B. Mathematik, Deutsch, Englisch…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Exemplare (Anzahl)</label>
+      <input type="number" class="form-control" id="cat-copies" value="1" min="1" max="999">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bemerkung</label>
+      <input class="form-control" id="cat-note" placeholder="z.B. Nur für Klasse 9">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-catalog')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveCatalogBook()">💾 Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bottom-nav-btn active" id="bn-dashboard" onclick="bnNav('dashboard')">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">Dashboard</span>
+    </button>
+    <button class="bottom-nav-btn" id="bn-books" onclick="bnNav('books')">
+      <span class="bn-icon">📚</span>
+      <span class="bn-label">Bücher</span>
+      <span class="bn-badge" id="bn-badge" style="display:none"></span>
+    </button>
+    <button class="bottom-nav-btn" id="bn-classes" onclick="openClassSheet()">
+      <span class="bn-icon">🏫</span>
+      <span class="bn-label">Klassen</span>
+    </button>
+    <button class="bottom-nav-btn" id="bn-menu" onclick="toggleSidebar()">
+      <span class="bn-icon">☰</span>
+      <span class="bn-label">Menü</span>
+    </button>
+  </div>
+</nav>
+
 </body>
 </html>
