@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sekretariat Pro</title>
+<title>SchulDesk</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -211,37 +211,203 @@
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
   /* ── DASHBOARD ── */
-  .dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    margin-bottom: 32px;
+
+
+  /* ── SVG ICON SYSTEM ── */
+  .icon-wrap {
+    width: 46px; height: 46px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-wrap svg { display: block; }
+
+  /* ── DASHBOARD TOPBAR ── */
+  .dash-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+  }
+  .dash-greeting {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 600; color: var(--text);
   }
 
+  /* ── WIDGET GRID ── */
+  #dash-widgets { display: contents; }
+  .dash-section { margin-bottom: 24px; }
+
+  /* ── STAT CARDS ── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
   .stat-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
+    border-radius: 16px; padding: 20px 18px 16px;
     box-shadow: var(--shadow);
-    position: relative;
-    overflow: hidden;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s; cursor: default;
   }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
   .stat-card::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0;
-    height: 3px;
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
     background: var(--card-accent, var(--accent));
+    border-radius: 16px 16px 0 0;
   }
-  .stat-card .stat-icon { font-size: 28px; margin-bottom: 12px; }
+  .stat-card::after {
+    content: ''; position: absolute; right: -24px; bottom: -24px;
+    width: 96px; height: 96px; border-radius: 50%;
+    background: var(--card-accent, var(--accent)); opacity: 0.055;
+  }
+  .stat-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .stat-trend {
+    font-size: 11px; font-weight: 600; padding: 3px 8px;
+    border-radius: 20px; display: flex; align-items: center; gap: 3px; white-space: nowrap;
+  }
+  .stat-trend.up      { background: #EAF0DC; color: #2D5016; }
+  .stat-trend.warn    { background: #F5EFE8; color: #8B6820; }
+  .stat-trend.danger  { background: #F5E8E8; color: #8B2020; }
+  .stat-trend.neutral { background: var(--surface2); color: var(--text-muted); }
   .stat-card .stat-value {
     font-family: 'Playfair Display', serif;
-    font-size: 36px;
-    font-weight: 700;
-    color: var(--accent);
-    line-height: 1;
+    font-size: 40px; font-weight: 700;
+    color: var(--card-accent, var(--accent));
+    line-height: 1; letter-spacing: -1px;
   }
-  .stat-card .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .stat-card .stat-label { font-size: 12.5px; color: var(--text-muted); margin-top: 5px; font-weight: 500; }
+  .stat-progress { margin-top: 14px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .stat-progress-bar {
+    height: 100%; border-radius: 2px; background: var(--card-accent, var(--accent));
+    transition: width 0.9s cubic-bezier(.4,0,.2,1); opacity: 0.7;
+  }
+
+  /* ── CHARTS ROW ── */
+  .dash-charts-row {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .dash-chart-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 18px 16px;
+    box-shadow: var(--shadow); flex: 1; min-width: 180px;
+    transition: box-shadow 0.2s;
+  }
+  .dash-chart-card:hover { box-shadow: var(--shadow-lg); }
+  .dash-card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;
+  }
+
+  /* Donut */
+  .donut-wrap { position: relative; width: 160px; height: 160px; margin: 10px auto 6px; }
+  .donut-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center-val { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+  .donut-center-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .donut-legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .donut-legend-label { flex: 1; color: var(--text-muted); }
+  .donut-legend-val { font-weight: 600; color: var(--text); font-size: 13px; }
+
+  /* Bar chart */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 12px; color: var(--text); min-width: 32px; font-weight: 500; }
+  .bar-track { flex: 1; height: 22px; background: var(--surface2); border-radius: 6px; overflow: hidden; position: relative; }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    display: flex; align-items: center; padding-left: 8px;
+    font-size: 11px; font-weight: 600; color: #fff;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    min-width: 0; white-space: nowrap; overflow: hidden; position: relative;
+  }
+  .bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent 60%,rgba(255,255,255,0.15)); }
+  .bar-count { font-size: 12px; color: var(--text-muted); min-width: 22px; text-align: right; font-weight: 500; }
+
+  /* Overdue */
+  .overdue-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--surface2); }
+  .overdue-item:last-child { border-bottom: none; }
+  .overdue-days {
+    min-width: 38px; height: 38px; border-radius: 10px;
+    background: var(--danger-light); color: var(--danger);
+    font-size: 12px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1; flex-shrink: 0;
+  }
+  .overdue-days span { font-size: 8px; font-weight: 400; opacity: 0.8; }
+  .overdue-info { flex: 1; min-width: 0; }
+  .overdue-book { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .overdue-student { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── DASHBOARD CONFIG PANEL ── */
+  #dash-config-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 800; backdrop-filter: blur(3px);
+  }
+  #dash-config-overlay.open { display: block; }
+  #dash-config-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 340px; max-width: 96vw;
+    background: var(--surface); border-left: 1px solid var(--border);
+    z-index: 801; display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    box-shadow: -8px 0 40px rgba(0,0,0,0.16);
+  }
+  #dash-config-panel.open { transform: translateX(0); }
+  .dc-header {
+    padding: 20px 20px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dc-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--accent); }
+  .dc-close { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 20px; padding: 3px 7px; border-radius: 6px; transition: background .15s; }
+  .dc-close:hover { background: var(--surface2); }
+  .dc-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  .dc-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); margin: 16px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
+  }
+  .dc-section-label:first-child { margin-top: 0; }
+
+  /* Widget toggle rows */
+  .dc-widget-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    background: var(--surface2); margin-bottom: 6px;
+    cursor: grab; user-select: none; transition: box-shadow 0.15s, background 0.15s;
+    border: 1.5px solid transparent;
+  }
+  .dc-widget-row:active { cursor: grabbing; }
+  .dc-widget-row.drag-over { border-color: var(--accent); background: var(--accent-light); }
+  .dc-drag-handle { color: var(--text-muted); font-size: 16px; flex-shrink: 0; cursor: grab; }
+  .dc-widget-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dc-widget-label { flex: 1; font-size: 13.5px; font-weight: 500; color: var(--text); }
+  .dc-widget-toggle { flex-shrink: 0; }
+
+  /* Greeting config */
+  .dc-name-input {
+    width: 100%; padding: 9px 13px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--bg);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color .18s;
+  }
+  .dc-name-input:focus { border-color: var(--accent); }
+
+  .dc-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+
+  @media (max-width: 900px) { .dash-charts-row { flex-direction: column; } }
+  @media (max-width: 600px) {
+    .dash-charts-row { gap: 12px; }
+    .stat-card .stat-value { font-size: 32px; }
+    .donut-wrap { width: 140px; height: 140px; }
+    .donut-center-val { font-size: 22px; }
+    #dash-config-panel { width: 100%; border-radius: 20px 20px 0 0; top: auto; height: 88vh; border-left: none; border-top: 1px solid var(--border); }
+  }
+
+
 
   .section-title {
     font-family: 'Playfair Display', serif;
@@ -617,6 +783,7 @@
     border-left: 4px solid var(--danger);
   }
   .toast.warn { border-left-color: var(--warning); }
+  .toast.info { border-left-color: var(--accent); }
   .toast.fade-out { animation: toastOut 0.4s ease forwards; }
   @keyframes toastIn { from{opacity:0;transform:translateX(60px)} to{opacity:1;transform:translateX(0)} }
   @keyframes toastOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(60px)} }
@@ -1134,6 +1301,147 @@
     #settings-panel.open { transform: translateX(0); }
   }
 
+
+  /* ── CLASS BOOK MODAL MULTI-SELECT ── */
+  .cb-mode-btn {
+    flex: 1; padding: 7px 4px; border-radius: 7px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px;
+    color: var(--text-muted); transition: all 0.18s;
+    font-weight: 500;
+  }
+  .cb-mode-btn.active {
+    background: var(--accent-light); border-color: var(--accent);
+    color: var(--accent); font-weight: 600;
+  }
+  .cb-mode-btn:hover:not(.active) { background: var(--border); color: var(--text); }
+
+  .cb-checklist-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--surface2);
+    cursor: pointer; transition: background 0.12s;
+    user-select: none;
+  }
+  .cb-checklist-item:last-child { border-bottom: none; }
+  .cb-checklist-item:hover { background: var(--surface2); }
+  .cb-checklist-item input[type=checkbox] {
+    width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
+  }
+  .cb-checklist-item label {
+    font-size: 13.5px; color: var(--text); cursor: pointer; flex: 1;
+  }
+  .cb-checklist-item.hidden { display: none; }
+
+
+  /* ── WELCOME POPUP ── */
+  #welcome-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,20,16,0.65);
+    z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease;
+  }
+  #welcome-box {
+    background: var(--surface);
+    border-radius: 20px;
+    width: 560px; max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    animation: slideUp 0.3s cubic-bezier(.4,0,.2,1);
+    display: flex; flex-direction: column;
+  }
+  .welcome-hero {
+    background: linear-gradient(135deg, var(--accent) 0%, #4a8a20 100%);
+    padding: 32px 32px 24px;
+    border-radius: 20px 20px 0 0;
+    color: #fff;
+    text-align: center;
+  }
+  .welcome-hero-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .welcome-hero-sub {
+    font-size: 13px; opacity: 0.8; margin-top: 4px;
+  }
+  .welcome-body { padding: 24px 28px; flex: 1; }
+  .welcome-section { margin-bottom: 20px; }
+  .welcome-section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .welcome-features {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .welcome-feature {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+  }
+  .welcome-feature-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 16px;
+    background: var(--accent-light);
+  }
+  .welcome-feature-text strong { font-size: 13px; display: block; margin-bottom: 2px; }
+  .welcome-feature-text span { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+  .welcome-storage-note {
+    background: var(--accent-light);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .welcome-storage-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .welcome-footer {
+    padding: 16px 28px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .welcome-dont-show {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12.5px; color: var(--text-muted); cursor: pointer;
+    flex: 1;
+  }
+  .welcome-dont-show input { accent-color: var(--accent); cursor: pointer; }
+
+  /* ── IMPRESSUM PAGE ── */
+  .legal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 32px; margin-bottom: 20px;
+    box-shadow: var(--shadow); max-width: 720px;
+  }
+  .legal-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 600; color: var(--accent);
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent-light);
+  }
+  .legal-card p, .legal-card li {
+    font-size: 13.5px; line-height: 1.7; color: var(--text); margin-bottom: 8px;
+  }
+  .legal-card ul { padding-left: 18px; }
+  .legal-card a { color: var(--accent); }
+  .legal-card .legal-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text-muted); margin: 14px 0 4px;
+  }
+
+  @media (max-width: 600px) {
+    #welcome-box { border-radius: 20px 20px 0 0; max-height: 92vh; }
+    .welcome-features { grid-template-columns: 1fr; }
+    .welcome-hero { padding: 24px 20px 18px; }
+    .welcome-body { padding: 18px 18px; }
+    .welcome-footer { padding: 14px 18px 20px; }
+    .legal-card { padding: 20px 18px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1142,7 +1450,7 @@
 <nav id="sidebar">
   <div class="sidebar-header">
     <div class="sidebar-logo">
-      Sekretariat Pro
+      SchulDesk
       <span>Verwaltungssystem</span>
     </div>
   </div>
@@ -1166,7 +1474,8 @@
     </button>
   </div>
   <div class="sidebar-footer">
-    Sekretariat Pro · <span id="sidebar-year"></span>
+    SchulDesk · <span id="sidebar-year"></span><br>
+    <span style="cursor:pointer;text-decoration:underline;opacity:0.6" onclick="showPage('impressum')">Impressum &amp; Datenschutz</span>
   </div>
 </nav>
 
@@ -1211,16 +1520,17 @@
 
   <!-- DASHBOARD -->
   <div class="page active" id="page-dashboard">
-    <div class="dashboard-grid" id="stat-cards"></div>
-
-    <div class="section-title">📋 Zuletzt ausgeliehene Bücher</div>
-    <div class="recent-activity">
-      <div class="activity-row header">
-        <div>Buch</div><div>Schüler</div><div>Klasse</div>
-        <div>Ausgabedatum</div><div>Status</div>
-      </div>
-      <div id="dashboard-recent"></div>
+    <!-- Dashboard Topbar -->
+    <div class="dash-topbar">
+      <h2 class="dash-greeting" id="dash-greeting"></h2>
+      <button class="btn btn-secondary btn-sm" onclick="openDashConfig()" style="gap:6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Dashboard anpassen
+      </button>
     </div>
+
+    <!-- Widgets Container (order & visibility controlled by JS) -->
+    <div id="dash-widgets"></div>
   </div>
 
   <!-- BOOKS PAGE -->
@@ -1393,12 +1703,37 @@
       <label class="form-label">ISBN / Signatur</label>
       <input class="form-control" id="cb-isbn" placeholder="z.B. 978-3-12-345678-9" data-isbn-target="cb-isbn">
     </div>
-    <div class="form-group">
-      <label class="form-label">Schüler *</label>
-      <select class="form-control" id="cb-student-select" style="margin-bottom:6px" onchange="if(this.value){document.getElementById('cb-student-manual').value=''}">
-        <option value="">– Schüler wählen –</option>
-      </select>
-      <input class="form-control" id="cb-student-manual" placeholder="oder manuell eingeben…" oninput="if(this.value){document.getElementById('cb-student-select').value=''}">
+    <div class="form-group" id="cb-student-group">
+      <label class="form-label" style="display:flex;align-items:center;justify-content:space-between">
+        <span>Schüler *</span>
+        <span id="cb-sel-count" style="font-size:11px;color:var(--accent);font-weight:600"></span>
+      </label>
+      <!-- Mode toggle -->
+      <div style="display:flex;gap:6px;margin-bottom:10px" id="cb-mode-row">
+        <button type="button" class="cb-mode-btn active" data-mode="single" onclick="setCbMode('single')">Einzeln</button>
+        <button type="button" class="cb-mode-btn" data-mode="all" onclick="setCbMode('all')">Ganze Klasse</button>
+        <button type="button" class="cb-mode-btn" data-mode="multi" onclick="setCbMode('multi')">Auswahl</button>
+      </div>
+      <!-- Single: dropdown + manual -->
+      <div id="cb-mode-single">
+        <select class="form-control" id="cb-student-select" style="margin-bottom:6px">
+          <option value="">– Schüler wählen –</option>
+        </select>
+        <input class="form-control" id="cb-student-manual" placeholder="oder manuell eingeben…">
+      </div>
+      <!-- Multi/All: checkbox list -->
+      <div id="cb-mode-checklist" style="display:none">
+        <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cbCheckAll(true)">Alle wählen</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cbCheckAll(false)">Keine</button>
+          <input type="text" id="cb-checklist-search" class="form-control" style="flex:1;padding:5px 10px;font-size:12px" placeholder="🔍 Filtern…" oninput="filterCbChecklist()">
+        </div>
+        <div id="cb-checklist" style="max-height:200px;overflow-y:auto;border:1.5px solid var(--border);border-radius:8px;background:var(--bg)"></div>
+      </div>
+      <!-- Manual fallback when no students -->
+      <div id="cb-mode-manual-only" style="display:none">
+        <input class="form-control" id="cb-student-manual-only" placeholder="Vorname Nachname">
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">Ausgabedatum *</label>
@@ -1415,6 +1750,101 @@
   </div>
 </div>
 
+
+<!-- ══ WELCOME POPUP ══ -->
+<div id="welcome-overlay" style="display:none">
+  <div id="welcome-box">
+    <div class="welcome-hero">
+      <div style="font-size:40px;margin-bottom:8px">📚</div>
+      <div class="welcome-hero-logo">SchulDesk</div>
+      <div class="welcome-hero-sub">Buchverwaltung &amp; Klassenverwaltung für Bildungseinrichtungen</div>
+    </div>
+    <div class="welcome-body">
+
+      <div class="welcome-section">
+        <div class="welcome-section-title">Was kann SchulDesk?</div>
+        <div class="welcome-features">
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">📚</div>
+            <div class="welcome-feature-text">
+              <strong>Bücherverwaltung</strong>
+              <span>Ausgabe &amp; Rückgabe mit Datum, Status und Unterschriftsfeld</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">🏫</div>
+            <div class="welcome-feature-text">
+              <strong>Klassenmanagement</strong>
+              <span>Klassen anlegen, Schülerprofile mit E-Mail-Adressen verwalten</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">📖</div>
+            <div class="welcome-feature-text">
+              <strong>Bücherkatalog</strong>
+              <span>Bücher zentral erfassen und bei der Ausgabe schnell auswählen</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">✉️</div>
+            <div class="welcome-feature-text">
+              <strong>E-Mail-Erinnerungen</strong>
+              <span>Vorgefertigte Mahnungen direkt aus der App versenden</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">🔔</div>
+            <div class="welcome-feature-text">
+              <strong>Benachrichtigungen</strong>
+              <span>Automatische Hinweise bei überfälligen Rückgaben</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">🖨️</div>
+            <div class="welcome-feature-text">
+              <strong>Druckfunktion</strong>
+              <span>Bücherlisten mit Unterschriftsfeldern und Schullogo drucken</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">📊</div>
+            <div class="welcome-feature-text">
+              <strong>Dashboard</strong>
+              <span>Anpassbare Übersicht mit Statistiken und Diagrammen</span>
+            </div>
+          </div>
+          <div class="welcome-feature">
+            <div class="welcome-feature-icon">⚙️</div>
+            <div class="welcome-feature-text">
+              <strong>Einstellungen</strong>
+              <span>Dark Mode, Schriftgröße, Schulname &amp; Logo konfigurierbar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-section">
+        <div class="welcome-section-title">Datenspeicherung</div>
+        <div class="welcome-storage-note">
+          <div class="welcome-storage-icon">🔒</div>
+          <div>
+            <strong>Alle Daten bleiben auf Ihrem Gerät.</strong><br>
+            SchulDesk speichert sämtliche Informationen ausschließlich im <strong>localStorage Ihres Browsers</strong> — lokal auf dem Rechner des angemeldeten Benutzers. Es werden <strong>keine Daten an externe Server übertragen</strong>, keine Cookies gesetzt und keine Analysen durchgeführt. Die Daten sind nur im verwendeten Browser und Nutzerprofil zugänglich.
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="welcome-footer">
+      <label class="welcome-dont-show">
+        <input type="checkbox" id="welcome-dont-show"> Beim nächsten Start nicht mehr anzeigen
+      </label>
+      <button class="btn btn-primary" onclick="closeWelcome()" style="padding:10px 24px">Los geht's →</button>
+    </div>
+  </div>
+</div>
+
+
 <script>
 // ── STATE ──
 let state = {
@@ -1430,8 +1860,13 @@ let selectedColor = COLORS[0];
 
 // ── INIT ──
 function init() {
+  injectDynamicStyles();
   loadState();
   loadSettings();
+  loadDashConfig();
+  loadSchoolProfile();
+  loadMailTemplates();
+  initWelcome();
 
   // date display
   const now = new Date();
@@ -1514,13 +1949,13 @@ function migrateState(s) {
 }
 
 function loadState() {
-  const saved = localStorage.getItem('sekretariat_state');
+  const saved = localStorage.getItem('schuldesk_state');
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
       state = migrateState(parsed);
       // Persist the migrated state immediately
-      localStorage.setItem('sekretariat_state', JSON.stringify(state));
+      localStorage.setItem('schuldesk_state', JSON.stringify(state));
     } catch(e) {
       console.warn('Fehler beim Laden der gespeicherten Daten:', e);
     }
@@ -1534,7 +1969,7 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem('sekretariat_state', JSON.stringify(state));
+  localStorage.setItem('schuldesk_state', JSON.stringify(state));
 }
 
 function renderAll() {
@@ -1571,6 +2006,10 @@ function showPage(pageId, classId) {
     document.querySelector('.nav-item[onclick*="catalog"]').classList.add('active');
     document.getElementById('topbar-title').textContent = 'Bücherkatalog';
     renderCatalogPage();
+  } else if (pageId === 'impressum') {
+    renderImpressumPage();
+    document.getElementById('page-impressum').classList.add('active');
+    document.getElementById('topbar-title').textContent = 'Impressum & Datenschutz';
   } else if (pageId === 'class' && classId) {
     state.currentClassId = classId;
     const cls = state.classes.find(c => c.id === classId);
@@ -1694,6 +2133,7 @@ function renderClassPage(classId, tab) {
     <div class="add-student-row">
       <input type="text" id="new-student-first" placeholder="Vorname" onkeydown="if(event.key==='Enter')addStudent('${classId}')">
       <input type="text" id="new-student-last" placeholder="Nachname" onkeydown="if(event.key==='Enter')addStudent('${classId}')">
+      <input type="email" id="new-student-email" placeholder="E-Mail (optional)" style="flex:2 1 200px;min-width:0" onkeydown="if(event.key==='Enter')addStudent('${classId}')">
       <button class="btn btn-primary btn-sm" onclick="addStudent('${classId}')">＋ Hinzufügen</button>
     </div>
     ${cls.students.length === 0 ? `
@@ -1713,8 +2153,12 @@ function renderClassPage(classId, tab) {
             <div class="student-info">
               <div class="student-name">${s.first} ${s.last}</div>
               <div class="student-sub">${booksOut > 0 ? `📤 ${booksOut} Buch${booksOut>1?'er':''} ausgeliehen` : '✅ Kein Buch'}</div>
+              ${s.email ? `<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.email}</div>` : ''}
             </div>
-            <span class="student-delete" onclick="deleteStudent('${classId}','${s.id}')" title="Entfernen">✕</span>
+            <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+              ${s.email ? `<button class="btn btn-sm btn-secondary" style="padding:4px 8px;font-size:11px" onclick="openMailModal('${classId}','${s.id}')" title="E-Mail senden">✉️</button>` : ''}
+              <span class="student-delete" onclick="deleteStudent('${classId}','${s.id}')" title="Entfernen">✕</span>
+            </div>
           </div>
         `;
       }).join('')}
@@ -1782,7 +2226,9 @@ function addStudent(classId) {
   if (cls.students.some(s => s.first === first && s.last === last)) {
     alert('Dieser Name ist bereits eingetragen.'); return;
   }
-  cls.students.push({ id: 'stu_' + Date.now(), first, last });
+  const email = (document.getElementById('new-student-email')?.value || '').trim();
+  cls.students.push({ id: 'stu_' + Date.now(), first, last, email });
+  document.getElementById('new-student-email') && (document.getElementById('new-student-email').value = '');
   saveState();
   renderClassPage(classId, 'students');
   updateClassBookStudentSelect(classId);
@@ -1811,12 +2257,15 @@ function updateClassBookStudentSelect(classId) {
 }
 
 let currentClassBookId = null;
+let cbCurrentMode = 'single';
+
 function openClassBookModal(classId) {
   currentClassBookId = classId;
   document.getElementById('cb-title').value = '';
   document.getElementById('cb-isbn').value = '';
   document.getElementById('cb-lend-date').value = toDateInput(new Date());
   document.getElementById('cb-due-date').value = toDateInput(new Date(Date.now()+14*86400000));
+
   // Catalog select
   const cbCatSel = document.getElementById('cb-catalog-select');
   buildCatalogSelect(cbCatSel, document.getElementById('cb-title'));
@@ -1824,62 +2273,159 @@ function openClassBookModal(classId) {
     if (this.value) {
       document.getElementById('cb-title').value = '';
       const opt = this.options[this.selectedIndex];
-      if (opt.dataset.isbn) document.getElementById('cb-isbn').value = opt.dataset.isbn;
-      else document.getElementById('cb-isbn').value = '';
+      document.getElementById('cb-isbn').value = opt.dataset.isbn || '';
     }
   };
-  // Show/hide catalog group based on catalog content
   const cbCatGroup = document.getElementById('cb-catalog-group');
   if (cbCatGroup) cbCatGroup.style.display = state.catalog.length > 0 ? 'block' : 'none';
 
-  // Populate student dropdown
-  const cls = state.classes.find(c => c.id === classId);
-  const sel = document.getElementById('cb-student-select');
-  const inp = document.getElementById('cb-student-manual');
-  if (cls && cls.students && cls.students.length > 0) {
-    sel.innerHTML = '<option value="">– Schüler wählen –</option>';
-    cls.students.forEach(s => {
-      sel.innerHTML += `<option value="${s.first} ${s.last}">${s.first} ${s.last}</option>`;
-    });
-    sel.style.display = 'block';
-    inp.style.display = 'block';
-    inp.placeholder = 'oder manuell eingeben…';
+  // Student section
+  const cls = state.classes.find(cl => cl.id === classId);
+  const hasStudents = cls && cls.students && cls.students.length > 0;
+
+  if (hasStudents) {
+    document.getElementById('cb-mode-row').style.display = 'flex';
+    document.getElementById('cb-mode-manual-only').style.display = 'none';
+    setCbMode('single', cls);
   } else {
-    sel.style.display = 'none';
-    inp.style.display = 'block';
-    inp.placeholder = 'Vorname Nachname';
-    inp.value = '';
+    document.getElementById('cb-mode-row').style.display = 'none';
+    document.getElementById('cb-mode-single').style.display = 'none';
+    document.getElementById('cb-mode-checklist').style.display = 'none';
+    document.getElementById('cb-mode-manual-only').style.display = 'block';
+    document.getElementById('cb-student-manual-only').value = '';
   }
-  sel.value = '';
-  inp.value = '';
+  updateCbSelCount();
   document.getElementById('modal-class-book').classList.add('open');
+}
+
+function setCbMode(mode, cls) {
+  cbCurrentMode = mode;
+  const clsObj = cls || state.classes.find(c => c.id === currentClassBookId);
+
+  // Update buttons
+  document.querySelectorAll('.cb-mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+
+  document.getElementById('cb-mode-single').style.display    = mode === 'single' ? 'block' : 'none';
+  document.getElementById('cb-mode-checklist').style.display = (mode === 'multi' || mode === 'all') ? 'block' : 'none';
+
+  if (mode === 'single') {
+    // Populate dropdown
+    const sel = document.getElementById('cb-student-select');
+    sel.innerHTML = '<option value="">– Schüler wählen –</option>';
+    if (clsObj && clsObj.students) {
+      clsObj.students.forEach(s => {
+        sel.innerHTML += `<option value="${s.first} ${s.last}">${s.first} ${s.last}</option>`;
+      });
+    }
+    sel.value = '';
+    document.getElementById('cb-student-manual').value = '';
+  } else {
+    // Build checklist
+    buildCbChecklist(clsObj, mode === 'all');
+  }
+  updateCbSelCount();
+}
+
+function buildCbChecklist(cls, checkAll) {
+  const list = document.getElementById('cb-checklist');
+  if (!list || !cls || !cls.students) return;
+  document.getElementById('cb-checklist-search').value = '';
+  list.innerHTML = '';
+  cls.students.forEach(s => {
+    const name = `${s.first} ${s.last}`;
+    const id = 'cbchk_' + s.id;
+    const item = document.createElement('div');
+    item.className = 'cb-checklist-item';
+    item.dataset.name = name.toLowerCase();
+    item.innerHTML = `
+      <input type="checkbox" id="${id}" value="${name}" ${checkAll ? 'checked' : ''} onchange="updateCbSelCount()">
+      <label for="${id}">${name}</label>
+    `;
+    item.onclick = (e) => {
+      if (e.target.tagName !== 'INPUT') {
+        const chk = item.querySelector('input');
+        chk.checked = !chk.checked;
+        updateCbSelCount();
+      }
+    };
+    list.appendChild(item);
+  });
+  updateCbSelCount();
+}
+
+function cbCheckAll(checked) {
+  document.querySelectorAll('#cb-checklist input[type=checkbox]').forEach(chk => {
+    if (!chk.closest('.cb-checklist-item').classList.contains('hidden')) {
+      chk.checked = checked;
+    }
+  });
+  updateCbSelCount();
+}
+
+function filterCbChecklist() {
+  const q = document.getElementById('cb-checklist-search').value.toLowerCase();
+  document.querySelectorAll('.cb-checklist-item').forEach(item => {
+    item.classList.toggle('hidden', q.length > 0 && !item.dataset.name.includes(q));
+  });
+}
+
+function updateCbSelCount() {
+  const el = document.getElementById('cb-sel-count');
+  if (!el) return;
+  if (cbCurrentMode === 'single') { el.textContent = ''; return; }
+  const count = document.querySelectorAll('#cb-checklist input[type=checkbox]:checked').length;
+  el.textContent = count > 0 ? `${count} ausgewählt` : '';
+}
+
+function getSelectedStudents() {
+  if (cbCurrentMode === 'single') {
+    const sel = document.getElementById('cb-student-select')?.value || '';
+    const man = document.getElementById('cb-student-manual')?.value.trim() || '';
+    const name = sel || man;
+    return name ? [name] : [];
+  }
+  if (cbCurrentMode === 'all' || cbCurrentMode === 'multi') {
+    const checked = [...document.querySelectorAll('#cb-checklist input[type=checkbox]:checked')];
+    return checked.map(c => c.value);
+  }
+  // fallback: manual only
+  const man = document.getElementById('cb-student-manual-only')?.value.trim() || '';
+  return man ? [man] : [];
 }
 
 function addClassBook() {
   const catVal = document.getElementById('cb-catalog-select')?.value || '';
   const title = catVal || document.getElementById('cb-title').value.trim();
   const lendDate = document.getElementById('cb-lend-date').value;
-  const selVal = document.getElementById('cb-student-select').value;
-  const manVal = document.getElementById('cb-student-manual').value.trim();
-  const student = selVal || manVal;
-  if (!title || !student || !lendDate) { alert('Bitte alle Pflichtfelder ausfüllen.'); return; }
-  const book = {
-    id: 'book_' + Date.now(),
-    title,
-    isbn: document.getElementById('cb-isbn').value.trim(),
-    student,
-    classId: currentClassBookId,
-    lendDate,
-    dueDate: document.getElementById('cb-due-date').value,
-    returnDate: '',
-    condition: '',
-    status: 'out'
-  };
-  state.books.push(book);
+  const students = getSelectedStudents();
+
+  if (!title) { alert('Bitte einen Buchtitel eingeben oder aus dem Katalog wählen.'); return; }
+  if (!lendDate) { alert('Bitte ein Ausgabedatum wählen.'); return; }
+  if (students.length === 0) { alert('Bitte mindestens einen Schüler auswählen.'); return; }
+
+  const isbn    = document.getElementById('cb-isbn').value.trim();
+  const dueDate = document.getElementById('cb-due-date').value;
+
+  students.forEach((student, i) => {
+    state.books.push({
+      id: 'book_' + Date.now() + '_' + i,
+      title, isbn, student,
+      classId: currentClassBookId,
+      lendDate, dueDate,
+      returnDate: '', condition: '', status: 'out'
+    });
+  });
+
   saveState();
   closeModal('modal-class-book');
   renderAll();
   renderClassPage(currentClassBookId);
+
+  if (students.length > 1) {
+    showToast(`${students.length} Bücher ausgegeben`, `„${title}" an ${students.length} Schüler`, 'info');
+  }
 }
 
 // ── BOOKS ──
@@ -2054,52 +2600,396 @@ function updateFilterClassSelect() {
 }
 
 // ── DASHBOARD ──
-function renderDashboard() {
-  const total = state.books.length;
-  const out = state.books.filter(b => getStatus(b) === 'out').length;
-  const returned = state.books.filter(b => b.status === 'returned').length;
-  const overdue = state.books.filter(b => getStatus(b) === 'overdue').length;
-  const classes = state.classes.length;
+// ── SVG ICON LIBRARY ──
+const ICONS = {
+  books: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  lend:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  check: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+  warn:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  users: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  chart: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6"  y1="20" x2="6"  y2="14"/></svg>`,
+  school:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  alert: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  list:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6"  x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6"  x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
+  drag:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="8"  x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>`,
+};
 
+// ── DASHBOARD CONFIG ──
+const DEFAULT_WIDGETS = [
+  { id: 'stats',    label: 'Statistik-Karten',     icon: 'books',  color: '#2D5016', visible: true },
+  { id: 'donut',    label: 'Buchstatus (Ringdiagramm)', icon: 'chart', color: '#1A6B7A', visible: true },
+  { id: 'bars',     label: 'Bücher pro Klasse',     icon: 'school', color: '#7B9E3E', visible: true },
+  { id: 'overdue',  label: 'Überfällige Bücher',    icon: 'alert',  color: '#8B2020', visible: true },
+  { id: 'recent',   label: 'Zuletzt ausgeliehen',   icon: 'list',   color: '#4A2D7A', visible: true },
+];
+
+let dashConfig = {
+  name: '',
+  widgets: JSON.parse(JSON.stringify(DEFAULT_WIDGETS)),
+};
+
+function loadDashConfig() {
+  try {
+    const s = localStorage.getItem('schuldesk_dash_config');
+    if (s) {
+      const parsed = JSON.parse(s);
+      dashConfig.name = parsed.name || '';
+      // Merge saved widget order/visibility with defaults (handles new widgets)
+      if (parsed.widgets) {
+        const saved = parsed.widgets;
+        dashConfig.widgets = DEFAULT_WIDGETS.map(def => {
+          const found = saved.find(w => w.id === def.id);
+          return found ? { ...def, visible: found.visible } : def;
+        });
+        // Reorder to match saved order
+        const order = saved.map(w => w.id);
+        dashConfig.widgets.sort((a,b) => {
+          const ai = order.indexOf(a.id), bi = order.indexOf(b.id);
+          return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+        });
+      }
+    }
+  } catch(e) {}
+}
+
+function saveDashConfig() {
+  const nameEl = document.getElementById('dc-name');
+  if (nameEl) dashConfig.name = nameEl.value.trim();
+  localStorage.setItem('schuldesk_dash_config', JSON.stringify(dashConfig));
+  renderDashboard();
+}
+
+function resetDashConfig() {
+  dashConfig = { name: dashConfig.name, widgets: JSON.parse(JSON.stringify(DEFAULT_WIDGETS)) };
+  localStorage.setItem('schuldesk_dash_config', JSON.stringify(dashConfig));
+  renderConfigPanel();
+  renderDashboard();
+}
+
+function openDashConfig() {
+  renderConfigPanel();
+  document.getElementById('dash-config-overlay').classList.add('open');
+  document.getElementById('dash-config-panel').classList.add('open');
+}
+
+function closeDashConfig() {
+  document.getElementById('dash-config-overlay').classList.remove('open');
+  document.getElementById('dash-config-panel').classList.remove('open');
+}
+
+function renderConfigPanel() {
+  const nameEl = document.getElementById('dc-name');
+  if (nameEl) nameEl.value = dashConfig.name;
+
+  const list = document.getElementById('dc-widget-list');
+  if (!list) return;
+  list.innerHTML = '';
+
+  dashConfig.widgets.forEach((w, i) => {
+    const row = document.createElement('div');
+    row.className = 'dc-widget-row';
+    row.draggable = true;
+    row.dataset.idx = i;
+    row.innerHTML = `
+      <span class="dc-drag-handle" title="Ziehen zum Sortieren">${ICONS.drag}</span>
+      <div class="dc-widget-icon" style="background:${w.color}20">${ICONS[w.icon] ? ICONS[w.icon].replace('22" height="22"','16" height="16"') : ''}</div>
+      <span class="dc-widget-label">${w.label}</span>
+      <label class="toggle-switch dc-widget-toggle" style="width:36px;height:20px">
+        <input type="checkbox" ${w.visible ? 'checked' : ''} onchange="toggleWidget(${i},this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    `;
+    // Drag & drop
+    row.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', i); row.style.opacity='0.4'; });
+    row.addEventListener('dragend',   e => { row.style.opacity='1'; list.querySelectorAll('.dc-widget-row').forEach(r=>r.classList.remove('drag-over')); });
+    row.addEventListener('dragover',  e => { e.preventDefault(); row.classList.add('drag-over'); });
+    row.addEventListener('dragleave', ()=> row.classList.remove('drag-over'));
+    row.addEventListener('drop', e => {
+      e.preventDefault();
+      const from = parseInt(e.dataTransfer.getData('text/plain'));
+      const to   = parseInt(row.dataset.idx);
+      if (from !== to) {
+        const moved = dashConfig.widgets.splice(from, 1)[0];
+        dashConfig.widgets.splice(to, 0, moved);
+        saveDashConfig();
+        renderConfigPanel();
+      }
+    });
+    list.appendChild(row);
+  });
+}
+
+function toggleWidget(idx, visible) {
+  dashConfig.widgets[idx].visible = visible;
+  saveDashConfig();
+}
+
+// ── DASHBOARD RENDER ──
+function renderDashboard() {
+  const total    = state.books.length;
+  const out      = state.books.filter(b => getStatus(b) === 'out').length;
+  const returned = state.books.filter(b => b.status === 'returned').length;
+  const overdue  = state.books.filter(b => getStatus(b) === 'overdue').length;
+  const classes  = state.classes.length;
+
+  // Greeting
+  const greetEl = document.getElementById('dash-greeting');
+  if (greetEl) {
+    const h = new Date().getHours();
+    const salut = h < 12 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+    greetEl.textContent = dashConfig.name ? `${salut}, ${dashConfig.name}` : `${salut}!`;
+  }
+
+  // Build widgets in configured order
+  const container = document.getElementById('dash-widgets');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const visible = dashConfig.widgets.filter(w => w.visible);
+
+  visible.forEach(w => {
+    if (w.id === 'stats')   container.appendChild(buildStatsWidget(total, out, returned, overdue, classes));
+    if (w.id === 'donut' || w.id === 'bars' || w.id === 'overdue') {
+      // Group charts together in one row if multiple are visible
+      if (w.id === 'donut') {
+        const chartVisible = visible.filter(x => ['donut','bars','overdue'].includes(x.id));
+        if (chartVisible[0].id === 'donut') {
+          container.appendChild(buildChartsRow(visible));
+        }
+      } else if (w.id === 'bars') {
+        const chartVisible = visible.filter(x => ['donut','bars','overdue'].includes(x.id));
+        if (chartVisible[0].id === 'bars') {
+          container.appendChild(buildChartsRow(visible));
+        }
+      } else if (w.id === 'overdue') {
+        const chartVisible = visible.filter(x => ['donut','bars','overdue'].includes(x.id));
+        if (chartVisible[0].id === 'overdue') {
+          container.appendChild(buildChartsRow(visible));
+        }
+      }
+    }
+    if (w.id === 'recent')  container.appendChild(buildRecentWidget());
+  });
+
+  // Render chart contents
+  renderDonut(out, returned, overdue, total);
+  renderClassBars();
+  renderOverdueList();
+}
+
+function buildStatsWidget(total, out, returned, overdue, classes) {
+  const returnRate = total > 0 ? Math.round((returned / total) * 100) : 0;
   const cards = [
-    { icon:'📚', value: total, label:'Bücher gesamt', color: '#2D5016' },
-    { icon:'📤', value: out, label:'Ausgeliehen', color: '#8B6820' },
-    { icon:'✅', value: returned, label:'Zurückgegeben', color: '#2D5016' },
-    { icon:'⚠️', value: overdue, label:'Überfällig', color: '#8B2020' },
-    { icon:'🏫', value: classes, label:'Klassen', color: '#1A6B7A' },
+    { icon: 'books', value: total,    label: 'Bücher gesamt',   color: '#2D5016', trend: null, progress: null },
+    { icon: 'lend',  value: out,      label: 'Ausgeliehen',     color: '#8B6820', trend: out > 0 ? {type:'warn',label:out+' aktiv'} : {type:'neutral',label:'Keine'}, progress: total>0?out/total*100:0 },
+    { icon: 'check', value: returned, label: 'Zurückgegeben',   color: '#2D5016', trend: {type:'up',label:returnRate+'% Rate'}, progress: total>0?returned/total*100:0 },
+    { icon: 'warn',  value: overdue,  label: 'Überfällig',      color: '#8B2020', trend: overdue>0?{type:'danger',label:'Handlungsbedarf'}:{type:'up',label:'Alles gut'}, progress: total>0?overdue/total*100:0 },
+    { icon: 'users', value: state.classes.reduce((s,c)=>s+(c.students||[]).length,0), label: 'Schüler gesamt', color: '#1A6B7A', trend: {type:'neutral',label:classes+' Klasse'+(classes!==1?'n':'')}, progress: null },
   ];
 
-  document.getElementById('stat-cards').innerHTML = cards.map(c => `
-    <div class="stat-card" style="--card-accent:${c.color}">
-      <div class="stat-icon">${c.icon}</div>
-      <div class="stat-value" style="color:${c.color}">${c.value}</div>
-      <div class="stat-label">${c.label}</div>
+  const grid = document.createElement('div');
+  grid.className = 'dashboard-grid';
+  grid.innerHTML = cards.map(card => `
+    <div class="stat-card" style="--card-accent:${card.color}">
+      <div class="stat-card-top">
+        <div class="icon-wrap" style="background:${card.color}1a;color:${card.color}">${ICONS[card.icon]||''}</div>
+        ${card.trend ? `<span class="stat-trend ${card.trend.type}">${card.trend.label}</span>` : ''}
+      </div>
+      <div class="stat-value" style="color:${card.color}">${card.value}</div>
+      <div class="stat-label">${card.label}</div>
+      ${card.progress !== null ? `<div class="stat-progress"><div class="stat-progress-bar" style="width:${Math.min(card.progress,100)}%;background:${card.color}"></div></div>` : ''}
     </div>
   `).join('');
+  return grid;
+}
 
-  // recent
+function buildChartsRow(visible) {
+  const showDonut   = visible.some(w => w.id === 'donut');
+  const showBars    = visible.some(w => w.id === 'bars');
+  const showOverdue = visible.some(w => w.id === 'overdue');
+
+  const row = document.createElement('div');
+  row.className = 'dash-charts-row';
+
+  if (showDonut) {
+    row.innerHTML += `
+      <div class="dash-chart-card" id="dash-donut-card">
+        <div class="dash-card-title">${ICONS.chart} Buchstatus</div>
+        <div class="donut-wrap">
+          <svg id="donut-svg" viewBox="0 0 160 160" width="160" height="160"></svg>
+          <div class="donut-center" id="donut-center"></div>
+        </div>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>`;
+  }
+  if (showBars) {
+    row.innerHTML += `
+      <div class="dash-chart-card" style="flex:2;min-width:220px">
+        <div class="dash-card-title">${ICONS.school} Bücher pro Klasse</div>
+        <div id="dash-bar-chart" style="margin-top:12px"></div>
+        <div id="dash-bar-empty" style="display:none;text-align:center;padding:30px 0;color:var(--text-muted);font-size:13px">Noch keine Klassen angelegt</div>
+      </div>`;
+  }
+  if (showOverdue) {
+    row.innerHTML += `
+      <div class="dash-chart-card" style="flex:1.5;min-width:180px">
+        <div class="dash-card-title">${ICONS.alert} Überfällig (Tage)</div>
+        <div id="dash-overdue-list" style="margin-top:8px"></div>
+        <div id="dash-overdue-empty" style="display:none;text-align:center;padding:30px 0;color:var(--text-muted);font-size:13px">✓ Keine überfälligen Bücher</div>
+      </div>`;
+  }
+  return row;
+}
+
+function buildRecentWidget() {
   const recent = [...state.books]
     .sort((a,b) => b.lendDate.localeCompare(a.lendDate))
     .slice(0, 8);
 
-  const dr = document.getElementById('dashboard-recent');
-  if (recent.length === 0) {
-    dr.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted)">Noch keine Einträge vorhanden.</div>`;
+  const wrap = document.createElement('div');
+  wrap.className = 'dash-section';
+  wrap.innerHTML = `
+    <div class="section-title" style="margin-top:8px">${ICONS.list} Zuletzt ausgeliehene Bücher</div>
+    <div class="recent-activity">
+      <div class="activity-row header">
+        <div>Buch</div><div>Schüler</div><div>Klasse</div>
+        <div>Ausgabedatum</div><div>Status</div>
+      </div>
+      <div id="dashboard-recent">
+        ${recent.length === 0
+          ? '<div style="text-align:center;padding:40px;color:var(--text-muted);font-size:13px">Noch keine Einträge vorhanden.</div>'
+          : recent.map(b => {
+              const st = getStatus(b);
+              return `<div class="activity-row">
+                <div><strong>${b.title}</strong>${b.isbn?`<br><span style="font-size:11px;color:var(--text-muted)">${b.isbn}</span>`:''}</div>
+                <div>${b.student}</div>
+                <div>${b.classId?`<span class="tag">${getClassName(b.classId)}</span>`:'–'}</div>
+                <div>${fmtDate(b.lendDate)}</div>
+                <div>${statusBadge(st)}</div>
+              </div>`;
+            }).join('')}
+      </div>
+    </div>`;
+  return wrap;
+}
+
+
+function renderDonut(out, returned, overdue, total) {
+  const svg    = document.getElementById('donut-svg');
+  const center = document.getElementById('donut-center');
+  if (!svg || !center) return;
+
+  if (total === 0) {
+    svg.innerHTML = `<circle cx="80" cy="80" r="54" fill="none" stroke="var(--surface2)" stroke-width="20"/>`;
+    center.innerHTML = `<div class="donut-center-val" style="font-size:20px;color:var(--text-muted)">–</div><div class="donut-center-lbl">Keine Daten</div>`;
+    const leg = document.getElementById('donut-legend');
+    if (leg) leg.innerHTML = '';
     return;
   }
-  dr.innerHTML = recent.map(b => {
-    const st = getStatus(b);
-    return `
-      <div class="activity-row">
-        <div><strong>${b.title}</strong>${b.isbn ? `<br><span style="font-size:11px;color:var(--text-muted)">${b.isbn}</span>` : ''}</div>
-        <div>${b.student}</div>
-        <div>${b.classId ? `<span class="tag">${getClassName(b.classId)}</span>` : '–'}</div>
-        <div>${fmtDate(b.lendDate)}</div>
-        <div>${statusBadge(st)}</div>
-      </div>
-    `;
-  }).join('');
+
+  const segs = [
+    { val: out,      color: '#8B6820', label: 'Ausgeliehen' },
+    { val: returned, color: '#2D5016', label: 'Zurückgegeben' },
+    { val: overdue,  color: '#8B2020', label: 'Überfällig' },
+  ];
+  const R = 54, CX = 80, CY = 80, SW = 22;
+  let offset = -Math.PI / 2;
+  let paths = '';
+  segs.filter(s => s.val > 0).forEach(seg => {
+    const frac  = seg.val / total;
+    const angle = frac * 2 * Math.PI;
+    const x1 = CX + R * Math.cos(offset);
+    const y1 = CY + R * Math.sin(offset);
+    offset += angle;
+    const gap = segs.filter(s=>s.val>0).length > 1 ? 0.03 : 0;
+    const x2 = CX + R * Math.cos(offset - gap);
+    const y2 = CY + R * Math.sin(offset - gap);
+    const la = angle > Math.PI ? 1 : 0;
+    paths += `<path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${la} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}"
+      fill="none" stroke="${seg.color}" stroke-width="${SW}" stroke-linecap="round"
+      style="filter:drop-shadow(0 2px 4px ${seg.color}44)"/>`;
+  });
+  svg.innerHTML = `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="${SW-4}"/>${paths}`;
+  center.innerHTML = `<div class="donut-center-val">${total}</div><div class="donut-center-lbl">Bücher</div>`;
+
+  const leg = document.getElementById('donut-legend');
+  if (leg) {
+    leg.innerHTML = segs.map(s => `
+      <div class="donut-legend-item">
+        <div class="donut-legend-dot" style="background:${s.color}"></div>
+        <span class="donut-legend-label">${s.label}</span>
+        <span class="donut-legend-val">${s.val}</span>
+      </div>`).join('');
+  }
 }
+
+function renderClassBars() {
+  const el    = document.getElementById('dash-bar-chart');
+  const empty = document.getElementById('dash-bar-empty');
+  if (!el) return;
+  if (state.classes.length === 0) {
+    el.style.display = 'none';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  el.style.display = 'block';
+  if (empty) empty.style.display = 'none';
+
+  const COLS = ['#2D5016','#7B9E3E','#1A6B7A','#8B2020','#7A4F2D','#4A2D7A','#1A4A7A','#7A1A5A','#2D7A6B','#6B7A1A'];
+  const data = state.classes.map((cls, i) => ({
+    name:  cls.name,
+    color: cls.color || COLS[i % COLS.length],
+    total: state.books.filter(b => b.classId === cls.id).length,
+    ov:    state.books.filter(b => b.classId === cls.id && getStatus(b) === 'overdue').length,
+  })).sort((a,b) => b.total - a.total);
+
+  const maxVal = Math.max(...data.map(d => d.total), 1);
+  el.innerHTML = data.map(d => `
+    <div class="bar-row" title="${d.name}: ${d.total} Bücher${d.ov>0?', '+d.ov+' überfällig':''}">
+      <span class="bar-label">${d.name}</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.round(d.total/maxVal*100)}%;background:linear-gradient(90deg,${d.color},color-mix(in srgb,${d.color} 70%,#fff))">
+          ${d.total >= 2 ? d.total : ''}
+        </div>
+        ${d.ov > 0 ? `<div style="position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--danger);font-weight:700">⚠ ${d.ov}</div>` : ''}
+      </div>
+      <span class="bar-count">${d.total}</span>
+    </div>`).join('');
+}
+
+function renderOverdueList() {
+  const el    = document.getElementById('dash-overdue-list');
+  const empty = document.getElementById('dash-overdue-empty');
+  if (!el) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const list = state.books
+    .filter(b => getStatus(b) === 'overdue')
+    .map(b => {
+      const due = new Date(b.dueDate); due.setHours(0,0,0,0);
+      return { ...b, daysLate: Math.floor((today - due) / 86400000) };
+    })
+    .sort((a,b) => b.daysLate - a.daysLate)
+    .slice(0, 6);
+
+  if (list.length === 0) {
+    el.style.display = 'none';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  el.style.display = 'block';
+  if (empty) empty.style.display = 'none';
+
+  el.innerHTML = list.map(b => `
+    <div class="overdue-item">
+      <div class="overdue-days">${b.daysLate}<span>Tage</span></div>
+      <div class="overdue-info">
+        <div class="overdue-book" title="${b.title}">${b.title}</div>
+        <div class="overdue-student">${b.student} · ${getClassName(b.classId)}</div>
+      </div>
+      <button class="btn btn-sm btn-primary" style="flex-shrink:0;padding:5px 10px;font-size:11px" onclick="openReturnModal('${b.id}')">↩</button>
+    </div>`).join('');
+}
+
 
 function updateBadge() {
   const overdue = state.books.filter(b => getStatus(b) === 'overdue').length;
@@ -2357,22 +3247,31 @@ function closeNotifPanel() {
 
 // Close panel when clicking outside
 document.addEventListener('click', e => {
+  // Close notification panel
   const panel = document.getElementById('notif-panel');
-  const bell = document.getElementById('notif-bell');
+  const bell  = document.getElementById('notif-bell');
   if (panel && panel.classList.contains('open')) {
-    if (!panel.contains(e.target) && e.target !== bell && !bell.contains(e.target)) {
+    if (!panel.contains(e.target) && (!bell || (e.target !== bell && !bell.contains(e.target)))) {
       closeNotifPanel();
     }
   }
+  // Close settings panel
+  const sp = document.getElementById('settings-panel');
+  if (sp && sp.classList.contains('open') && e.target === document.getElementById('settings-overlay')) {
+    closeSettings();
+  }
+  // Close welcome overlay
+  const wo = document.getElementById('welcome-overlay');
+  if (wo && wo.style.display !== 'none' && e.target === wo) closeWelcome();
 });
 
 function showToast(title, desc, type = 'danger') {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const toast = document.createElement('div');
-  toast.className = `toast ${type === 'warning' ? 'warn' : ''}`;
+  toast.className = `toast ${type === 'warning' ? 'warn' : type === 'info' ? 'info' : ''}`;
   toast.innerHTML = `
-    <span class="toast-icon">${type === 'warning' ? '⏰' : '📕'}</span>
+    <span class="toast-icon">${type === 'warning' ? '⏰' : type === 'info' ? '✅' : '📕'}</span>
     <div class="toast-body">
       <div class="toast-title">${title}</div>
       ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
@@ -2429,128 +3328,200 @@ function fmtDateTime(iso) {
 
 
 // ── PRINT ──
+
+// ── PRINT SETTINGS ──
+let _printClassId = null;
+
+const DEFAULT_SIG_BLOCKS = [
+  { enabled: true,  label: 'Klassensprecher/in',      name: '' },
+  { enabled: true,  label: 'Stv. Klassensprecher/in', name: '' },
+  { enabled: true,  label: 'Sekretariat',              name: '' },
+];
+let psSigBlocks = JSON.parse(JSON.stringify(DEFAULT_SIG_BLOCKS));
+
 function printClassList(classId) {
+  _printClassId = classId;
   const cls = state.classes.find(c => c.id === classId);
   if (!cls) return;
-  const books = state.books.filter(b => b.classId === classId);
-  const now = new Date();
+
+  // Pre-fill sig block names from class data
+  psSigBlocks = [
+    { enabled: true,  label: 'Klassensprecher/in',      name: cls.sprecher    || '' },
+    { enabled: true,  label: 'Stv. Klassensprecher/in', name: cls.sprecherStv || '' },
+    { enabled: true,  label: 'Sekretariat',              name: '' },
+  ];
+
+  renderPsSigBlocks();
+  document.getElementById('ps-note').value = '';
+  document.getElementById('modal-print-settings').classList.add('open');
+}
+
+function renderPsSigBlocks() {
+  const container = document.getElementById('ps-sigblocks');
+  if (!container) return;
+  container.innerHTML = '';
+  psSigBlocks.forEach((blk, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:8px;padding:8px 10px';
+    row.innerHTML = `
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0">
+        <input type="checkbox" ${blk.enabled ? 'checked' : ''} onchange="psSigBlocks[${i}].enabled=this.checked" style="accent-color:var(--accent)">
+        <span style="font-size:12px;color:var(--text-muted);white-space:nowrap">${blk.label}</span>
+      </label>
+      <input class="form-control" value="${blk.name}" placeholder="Name (optional)"
+        style="flex:1;padding:6px 10px;font-size:13px"
+        oninput="psSigBlocks[${i}].name=this.value">
+      ${i >= 3 ? `<button type="button" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:0 4px" onclick="removePsSigBlock(${i})">✕</button>` : ''}
+    `;
+    container.appendChild(row);
+  });
+}
+
+function addPsSigBlock() {
+  psSigBlocks.push({ enabled: true, label: 'Weitere Person', name: '' });
+  renderPsSigBlocks();
+}
+
+function removePsSigBlock(i) {
+  psSigBlocks.splice(i, 1);
+  renderPsSigBlocks();
+}
+
+function executePrint() {
+  const classId = _printClassId;
+  const cls = state.classes.find(c => c.id === classId);
+  if (!cls) return;
+
+  const books   = state.books.filter(b => b.classId === classId);
+  const now     = new Date();
+  const showIsbn    = document.getElementById('ps-col-isbn')?.checked ?? true;
+  const showLend    = document.getElementById('ps-col-lend')?.checked ?? true;
+  const showDue     = document.getElementById('ps-col-due')?.checked  ?? true;
+  const showReturn  = document.getElementById('ps-col-return')?.checked ?? true;
+  const showStatus  = document.getElementById('ps-col-status')?.checked ?? true;
+  const showSigRow  = document.getElementById('ps-col-sig-row')?.checked ?? true;
+  const note        = document.getElementById('ps-note')?.value.trim() || '';
+
+  const activeSigBlocks = psSigBlocks.filter(b => b.enabled);
+
   const dateFmt = d => {
     if (!d) return '';
     const [y,m,day] = d.split('-');
     return `${day}.${m}.${y}`;
   };
 
-  const rows = books.map((b, i) => {
-    const st = getStatus(b);
-    const stLabel = st === 'returned' ? 'Zurückgegeben' : st === 'overdue' ? 'Überfällig' : 'Ausgeliehen';
-    return `
-      <tr style="page-break-inside:avoid">
-        <td style="padding:7px 8px;border:1px solid #ccc;font-weight:600">${b.title}${b.isbn ? '<br><span style=\'font-size:8pt;color:#666\'>' + b.isbn + '</span>' : ''}</td>
-        <td style="padding:7px 8px;border:1px solid #ccc">${b.student}</td>
-        <td style="padding:7px 8px;border:1px solid #ccc;white-space:nowrap">${dateFmt(b.lendDate)}</td>
-        <td style="padding:7px 8px;border:1px solid #ccc;white-space:nowrap">${dateFmt(b.dueDate)}</td>
-        <td style="padding:7px 8px;border:1px solid #ccc;text-align:center">${b.returnDate ? dateFmt(b.returnDate) : ''}</td>
-        <td style="padding:7px 8px;border:1px solid #ccc">${stLabel}</td>
-        <td style="padding:7px 8px;border:1px solid #ccc;min-width:70px">
-          <div style="border-bottom:1px solid #555;height:28px;margin-top:4px"></div>
-        </td>
-        <td style="padding:7px 8px;border:1px solid #ccc;min-width:70px">
-          <div style="border-bottom:1px solid #555;height:28px;margin-top:4px"></div>
-        </td>
-      </tr>`;
+  // Build table header
+  const thStyle = 'padding:7px 8px;border:1px solid #2D5016;text-align:left;';
+  const thCStyle = 'padding:7px 8px;border:1px solid #2D5016;text-align:center;';
+  let thead = `<tr style="background:#2D5016;color:#fff">
+    <th style="${thStyle}">Buch${showIsbn ? ' / ISBN' : ''}</th>
+    <th style="${thStyle}">Schüler/in</th>
+    ${showLend   ? `<th style="${thStyle}white-space:nowrap">Ausgabe</th>`   : ''}
+    ${showDue    ? `<th style="${thStyle}white-space:nowrap">Fällig bis</th>` : ''}
+    ${showReturn ? `<th style="${thStyle}white-space:nowrap">Eingang</th>`   : ''}
+    ${showStatus ? `<th style="${thStyle}">Status</th>`                      : ''}
+    ${showSigRow ? `<th style="${thCStyle}">Unterschrift<br>Ausgabe</th><th style="${thCStyle}">Unterschrift<br>Rückgabe</th>` : ''}
+  </tr>`;
+
+  const sigCell = showSigRow
+    ? `<td style="padding:7px 8px;border:1px solid #ccc;min-width:70px"><div style="border-bottom:1px solid #555;height:28px;margin-top:4px"></div></td>
+       <td style="padding:7px 8px;border:1px solid #ccc;min-width:70px"><div style="border-bottom:1px solid #555;height:28px;margin-top:4px"></div></td>`
+    : '';
+
+  const rows = books.map(b => {
+    const stLabel = b.status === 'returned' ? 'Zurückgegeben' : getStatus(b) === 'overdue' ? 'Überfällig' : 'Ausgeliehen';
+    return `<tr style="page-break-inside:avoid">
+      <td style="padding:7px 8px;border:1px solid #ccc;font-weight:600">${b.title}${showIsbn && b.isbn ? '<br><span style="font-size:8pt;color:#666">' + b.isbn + '</span>' : ''}</td>
+      <td style="padding:7px 8px;border:1px solid #ccc">${b.student}</td>
+      ${showLend   ? `<td style="padding:7px 8px;border:1px solid #ccc;white-space:nowrap">${dateFmt(b.lendDate)}</td>`  : ''}
+      ${showDue    ? `<td style="padding:7px 8px;border:1px solid #ccc;white-space:nowrap">${dateFmt(b.dueDate)}</td>`   : ''}
+      ${showReturn ? `<td style="padding:7px 8px;border:1px solid #ccc;text-align:center">${b.returnDate ? dateFmt(b.returnDate) : ''}</td>` : ''}
+      ${showStatus ? `<td style="padding:7px 8px;border:1px solid #ccc">${stLabel}</td>`                                : ''}
+      ${sigCell}
+    </tr>`;
   }).join('');
 
-  const outCount = books.filter(b => b.status !== 'returned').length;
-  const retCount = books.filter(b => b.status === 'returned').length;
+  // Signature blocks footer
+  const sigBlocksHtml = activeSigBlocks.length > 0 ? `
+    <div style="margin-top:14mm;display:grid;grid-template-columns:repeat(${Math.min(activeSigBlocks.length,3)},1fr);gap:10mm">
+      ${activeSigBlocks.map(blk => `
+        <div>
+          <p style="font-size:8.5pt;font-weight:600;color:#333;margin:0 0 2mm">${blk.name || blk.label}</p>
+          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
+          <div style="border-bottom:1.5px solid #333;height:24px"></div>
+          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift</p>
+        </div>
+      `).join('')}
+    </div>` : '';
+
+  const outCount     = books.filter(b => b.status !== 'returned').length;
+  const retCount     = books.filter(b => b.status === 'returned').length;
   const overdueCount = books.filter(b => getStatus(b) === 'overdue').length;
 
   const html = `
     <div id="print-area">
-      <!-- Header -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6mm;border-bottom:2px solid #2D5016;padding-bottom:4mm">
-        <div>
-          <h1 style="font-family:'Playfair Display',serif;font-size:18pt;color:#2D5016;margin:0 0 2mm 0">Bücherliste – Klasse ${cls.name}</h1>
-          <p style="margin:0;font-size:9pt;color:#555">
-            Schuljahr: ${cls.year || '–'} &nbsp;|&nbsp;
-            Klassensprecher/in: ${cls.sprecher || '–'} &nbsp;|&nbsp;
-            Stv.: ${cls.sprecherStv || '–'}
-          </p>
-        </div>
-        <div style="text-align:right;font-size:9pt;color:#555">
-          <div>Druckdatum: ${now.toLocaleDateString('de-DE', {day:'2-digit',month:'2-digit',year:'numeric'})}</div>
-          <div style="margin-top:2mm">
-            📚 ${books.length} Bücher &nbsp;|&nbsp;
-            📤 ${outCount} ausgeliehen &nbsp;|&nbsp;
-            ✅ ${retCount} zurück
-            ${overdueCount > 0 ? ` &nbsp;|&nbsp; ⚠️ ${overdueCount} überfällig` : ''}
-          </div>
-        </div>
+      ${buildSchoolPrintHeader(cls.name)}
+      <div style="margin-bottom:5mm;font-size:9pt;color:#555">
+        Schuljahr: ${cls.year || '–'}
+        ${cls.sprecher    ? ' &nbsp;|&nbsp; KS: ' + cls.sprecher    : ''}
+        ${cls.sprecherStv ? ' &nbsp;|&nbsp; Stv.: ' + cls.sprecherStv : ''}
+        &nbsp;|&nbsp; 📚 ${books.length} Bücher &nbsp;|&nbsp; 📤 ${outCount} ausgeliehen &nbsp;|&nbsp; ✅ ${retCount} zurück
+        ${overdueCount > 0 ? ` &nbsp;|&nbsp; ⚠️ ${overdueCount} überfällig` : ''}
       </div>
 
-      <!-- Table -->
-      ${books.length === 0 ? '<p style="color:#666;text-align:center;padding:20mm 0">Keine Bücher in dieser Klasse eingetragen.</p>' : `
-      <table style="width:100%;border-collapse:collapse;font-size:9pt">
-        <thead>
-          <tr style="background:#2D5016;color:#fff">
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left">Buch / ISBN</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left">Schüler/in</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left;white-space:nowrap">Ausgabe</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left;white-space:nowrap">Fällig bis</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left;white-space:nowrap">Eingang</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:left">Status</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:center">Unterschrift<br>Ausgabe</th>
-            <th style="padding:7px 8px;border:1px solid #2D5016;text-align:center">Unterschrift<br>Rückgabe</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-      `}
+      ${books.length === 0
+        ? '<p style="color:#666;text-align:center;padding:20mm 0">Keine Bücher in dieser Klasse eingetragen.</p>'
+        : `<table style="width:100%;border-collapse:collapse;font-size:9pt">
+            <thead>${thead}</thead>
+            <tbody>${rows}</tbody>
+           </table>`}
 
-      <!-- Signature blocks -->
-      <div style="margin-top:14mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12mm">
-        <div>
-          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
-          <div style="border-bottom:1px solid #333;height:22px"></div>
-          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift Klassensprecher/in</p>
-        </div>
-        <div>
-          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
-          <div style="border-bottom:1px solid #333;height:22px"></div>
-          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift Stv. Klassensprecher/in</p>
-        </div>
-        <div>
-          <p style="font-size:8pt;color:#555;margin:0 0 1mm">Datum: _______________</p>
-          <div style="border-bottom:1px solid #333;height:22px"></div>
-          <p style="font-size:7.5pt;color:#666;margin:2mm 0 0;text-align:center">Unterschrift Sekretariat</p>
-        </div>
-      </div>
+      ${note ? `<p style="margin-top:6mm;font-size:9pt;color:#444;padding:4mm 6mm;background:#f9f9f6;border-left:3px solid #2D5016;border-radius:3px">${note}</p>` : ''}
 
-      <p style="margin-top:8mm;font-size:7.5pt;color:#aaa;text-align:center">Sekretariat Pro · Klasse ${cls.name} · ${now.toLocaleDateString('de-DE')}</p>
+      ${sigBlocksHtml}
+
+      <p style="margin-top:8mm;font-size:7.5pt;color:#aaa;text-align:center">SchulDesk · Klasse ${cls.name} · ${now.toLocaleDateString('de-DE')}</p>
     </div>
   `;
 
-  const win = window.open('', '_blank', 'width=900,height=700');
-  win.document.write(`<!DOCTYPE html><html lang="de"><head>
+  closeModal('modal-print-settings');
+
+  const fullDoc = `<!DOCTYPE html><html lang="de"><head>
     <meta charset="UTF-8">
     <title>Bücherliste Klasse ${cls.name}</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: 'DM Sans', Arial, sans-serif; background: #fff; }
+      body { font-family: 'DM Sans', Arial, sans-serif; background: #fff; padding: 0; }
       @media print {
         @page { margin: 15mm 18mm; size: A4 landscape; }
         .no-print { display: none !important; }
       }
     </style>
   </head><body>
-    <div class="no-print" style="background:#2D5016;color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center">
+    <div class="no-print" style="background:#2D5016;color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:10">
       <strong>Vorschau – Bücherliste Klasse ${cls.name}</strong>
       <button onclick="window.print()" style="margin-left:auto;background:#fff;color:#2D5016;border:none;padding:7px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px">🖨️ Jetzt drucken</button>
       <button onclick="window.close()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px">✕ Schließen</button>
     </div>
-    ${html}
-  </body></html>`);
-  win.document.close();
+    <div style="padding:20px 30px">
+      ${html}
+    </div>
+  </body></html>`;
+
+  const blob    = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  const win     = window.open(blobUrl, '_blank');
+  if (!win) {
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = 'Buecherliste_Klasse_' + cls.name.replace(/\s+/g, '_') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('Popup blockiert', 'Druckvorschau als Datei heruntergeladen.', 'warning');
+  }
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 }
 
 
@@ -2732,7 +3703,7 @@ let appSettings = {
 
 function loadSettings() {
   try {
-    const saved = localStorage.getItem('sekretariat_settings');
+    const saved = localStorage.getItem('schuldesk_settings');
     if (saved) appSettings = { ...appSettings, ...JSON.parse(saved) };
   } catch(e) {}
   applySettings(false);
@@ -2740,7 +3711,7 @@ function loadSettings() {
 }
 
 function saveSettings() {
-  localStorage.setItem('sekretariat_settings', JSON.stringify(appSettings));
+  localStorage.setItem('schuldesk_settings', JSON.stringify(appSettings));
 }
 
 function applySettings(save = true) {
@@ -2835,6 +3806,7 @@ function renderSettingsUI() {
 function openSettings() {
   closeNotifPanel();
   renderSettingsUI();
+  renderSchoolProfileUI();
   document.getElementById('settings-overlay').classList.add('open');
   document.getElementById('settings-panel').classList.add('open');
 }
@@ -2852,19 +3824,436 @@ function resetSettings() {
   renderSettingsUI();
 }
 
-// CSS for compact tables + row numbers
-const styleEl = document.createElement('style');
-styleEl.textContent = `
-  .compact-tables .books-table td,
-  .compact-tables .books-table th { padding: 6px 12px !important; font-size: 12px; }
-  .row-numbers .books-table tbody tr { counter-increment: row-counter; }
-  .row-numbers .books-table tbody tr td:first-child::before { content: counter(row-counter) ". "; font-size: 10px; color: var(--text-muted); margin-right: 4px; }
-  .row-numbers .books-table tbody { counter-reset: row-counter; }
-`;
-document.head.appendChild(styleEl);
+// CSS for compact tables + row numbers — injected in init()
+function injectDynamicStyles() {
+  if (document.getElementById('schuldesk-dynamic-styles')) return;
+  const styleEl = document.createElement('style');
+  styleEl.id = 'schuldesk-dynamic-styles';
+  styleEl.textContent = [
+    '.compact-tables .books-table td,',
+    '.compact-tables .books-table th { padding: 6px 12px !important; font-size: 12px; }',
+    '.row-numbers .books-table tbody tr { counter-increment: row-counter; }',
+    '.row-numbers .books-table tbody tr td:first-child::before { content: counter(row-counter) ". "; font-size: 10px; color: var(--text-muted); margin-right: 4px; }',
+    '.row-numbers .books-table tbody { counter-reset: row-counter; }',
+  ].join('\n');
+  document.head.appendChild(styleEl);
+}
+
+
+// ── SCHOOL PROFILE ──
+let schoolProfile = { name: '', sub: '', logo: '', person: '' };
+
+function loadSchoolProfile() {
+  try {
+    const s = localStorage.getItem('schuldesk_school');
+    if (s) { const p = JSON.parse(s); schoolProfile = { name:'',sub:'',logo:'',person:'', ...p }; }
+  } catch(e) {}
+  renderSchoolProfileUI();
+}
+
+function saveSchoolProfile() {
+  schoolProfile.name   = document.getElementById('setting-school-name')?.value.trim()   || '';
+  schoolProfile.sub    = document.getElementById('setting-school-sub')?.value.trim()    || '';
+  schoolProfile.logo   = document.getElementById('setting-school-logo')?.value.trim()   || '';
+  schoolProfile.person = document.getElementById('setting-school-person')?.value.trim() || '';
+  localStorage.setItem('schuldesk_school', JSON.stringify(schoolProfile));
+  previewLogo();
+}
+
+function renderSchoolProfileUI() {
+  const n = document.getElementById('setting-school-name');
+  const s = document.getElementById('setting-school-sub');
+  const l = document.getElementById('setting-school-logo');
+  const p = document.getElementById('setting-school-person');
+  if (n) n.value = schoolProfile.name;
+  if (s) s.value = schoolProfile.sub;
+  if (l) l.value = schoolProfile.logo;
+  if (p) p.value = schoolProfile.person;
+  previewLogo();
+}
+
+function previewLogo() {
+  const logo = schoolProfile.logo || document.getElementById('setting-school-logo')?.value || '';
+  const prev = document.getElementById('logo-preview');
+  const img  = document.getElementById('logo-img');
+  if (prev && img) {
+    if (logo) { img.src = logo; prev.style.display = 'flex'; prev.style.alignItems = 'center'; }
+    else        { prev.style.display = 'none'; }
+  }
+}
+
+function loadLogoFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    schoolProfile.logo = e.target.result;
+    const l = document.getElementById('setting-school-logo');
+    if (l) l.value = '(Datei geladen)';
+    localStorage.setItem('schuldesk_school', JSON.stringify(schoolProfile));
+    previewLogo();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearLogo() {
+  schoolProfile.logo = '';
+  const l = document.getElementById('setting-school-logo');
+  if (l) l.value = '';
+  localStorage.setItem('schuldesk_school', JSON.stringify(schoolProfile));
+  previewLogo();
+}
+
+// School header HTML for print (used in executePrint)
+function buildSchoolPrintHeader(clsName) {
+  const name  = schoolProfile.name || 'SchulDesk';
+  const sub   = schoolProfile.sub  || '';
+  const logo  = schoolProfile.logo || '';
+  const now   = new Date();
+  return `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:6mm;border-bottom:2.5px solid #2D5016;padding-bottom:4mm">
+      ${logo ? `<img src="${logo}" style="height:52px;width:auto;object-fit:contain;flex-shrink:0">` : ''}
+      <div style="flex:1">
+        <div style="font-family:'Playfair Display',serif;font-size:17pt;font-weight:700;color:#2D5016;line-height:1.2">${name}</div>
+        ${sub ? `<div style="font-size:9pt;color:#666;margin-top:1mm">${sub}</div>` : ''}
+        <div style="font-size:11pt;color:#2D5016;margin-top:2mm;font-weight:600">Bücherliste – Klasse ${clsName}</div>
+      </div>
+      <div style="text-align:right;font-size:8.5pt;color:#666">
+        Druckdatum:<br>${now.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}
+      </div>
+    </div>`;
+}
+
+// ── E-MAIL SYSTEM ──
+const DEFAULT_MAIL_TEMPLATES = [
+  {
+    id: 'overdue1',
+    label: '1. Mahnung',
+    subject: 'Erinnerung: Ihr Schulbuch ist noch ausstehend',
+    body: `Sehr geehrte/r {{vorname}} {{nachname}},
+
+hiermit möchten wir Sie freundlich daran erinnern, dass folgendes Schulbuch noch nicht zurückgegeben wurde:
+
+Buch: {{buch}}
+Ausgabedatum: {{ausgabe}}
+Fällig seit: {{faellig}}
+Tage überfällig: {{tage}}
+
+Wir bitten Sie, das Buch schnellstmöglich in der Schule abzugeben.
+
+Mit freundlichen Grüßen
+{{bearbeiterin}}
+{{schule}}`,
+  },
+  {
+    id: 'overdue2',
+    label: '2. Mahnung',
+    subject: '2. Mahnung: Ihr Schulbuch ist noch ausstehend',
+    body: `Sehr geehrte/r {{vorname}} {{nachname}},
+
+trotz unserer Erinnerung wurde das folgende Schulbuch bisher nicht zurückgegeben:
+
+Buch: {{buch}}
+Schüler/in: {{schueler}}
+Fällig seit: {{faellig}}
+Tage überfällig: {{tage}}
+
+Wir bitten Sie, das Buch bis spätestens {{frist}} zurückzugeben. Andernfalls müssen wir den Ersatzwert in Rechnung stellen.
+
+Mit freundlichen Grüßen
+{{bearbeiterin}}
+{{schule}}`,
+  },
+  {
+    id: 'reminder',
+    label: 'Erinnerung',
+    subject: 'Erinnerung: Bücherrückgabe',
+    body: `Sehr geehrte/r {{vorname}} {{nachname}},
+
+wir möchten Sie daran erinnern, dass folgendes Schulbuch bald zurückgegeben werden sollte:
+
+Buch: {{buch}}
+Schüler/in: {{schueler}}
+Fällig am: {{faellig}}
+
+Bitte geben Sie das Buch rechtzeitig zurück.
+
+Vielen Dank!
+{{bearbeiterin}}
+{{schule}}`,
+  },
+  {
+    id: 'direct',
+    label: 'Direkt an Schüler',
+    subject: 'Erinnerung: Dein Schulbuch',
+    body: `Hallo {{vorname}},
+
+Ihr Schulbuch „{{buch}}" sollte bereits am {{faellig}} zurückgegeben worden sein.
+
+Bitte bringe es so schnell wie möglich in die Schule.
+
+Viele Grüße
+{{bearbeiterin}}
+{{schule}}`,
+  },
+  {
+    id: 'custom',
+    label: '✏️ Eigener Text',
+    subject: '',
+    body: '',
+  },
+];
+
+let mailTemplates = JSON.parse(JSON.stringify(DEFAULT_MAIL_TEMPLATES));
+let currentMailStudentId = null;
+let currentMailClassId   = null;
+
+function loadMailTemplates() {
+  try {
+    const s = localStorage.getItem('schuldesk_mail_templates');
+    if (s) {
+      const saved = JSON.parse(s);
+      // Merge: keep defaults, add any user-saved custom ones
+      mailTemplates = [...DEFAULT_MAIL_TEMPLATES];
+      saved.forEach(t => {
+        if (!mailTemplates.find(d => d.id === t.id)) mailTemplates.push(t);
+        else if (t.id.startsWith('user_')) {
+          const idx = mailTemplates.findIndex(d => d.id === t.id);
+          if (idx > -1) mailTemplates[idx] = t;
+        }
+      });
+    }
+  } catch(e) {}
+}
+
+function saveMailTemplate() {
+  const subject = document.getElementById('mail-subject')?.value.trim() || '';
+  const body    = document.getElementById('mail-body')?.value.trim() || '';
+  const label   = prompt('Name für diese Vorlage:', subject.slice(0,30) || 'Meine Vorlage');
+  if (!label) return;
+  const tmpl = { id: 'user_' + Date.now(), label, subject, body };
+  mailTemplates.push(tmpl);
+  localStorage.setItem('schuldesk_mail_templates', JSON.stringify(mailTemplates.filter(t=>t.id.startsWith('user_'))));
+  renderMailTemplateRow();
+  // Flash hint
+  const hint = document.getElementById('mail-save-hint');
+  if (hint) { hint.style.display='inline'; setTimeout(()=>hint.style.display='none',2000); }
+}
+
+function openMailModal(classId, studentId) {
+  currentMailClassId   = classId;
+  currentMailStudentId = studentId;
+  const cls = state.classes.find(c => c.id === classId);
+  const s   = cls?.students?.find(x => x.id === studentId);
+  if (!s) return;
+
+  // Overdue books for this student
+  const overdueBooks = state.books.filter(b =>
+    b.classId === classId && b.student === s.first+' '+s.last && getStatus(b) === 'overdue'
+  );
+  const allOut = state.books.filter(b =>
+    b.classId === classId && b.student === s.first+' '+s.last && b.status !== 'returned'
+  );
+
+  document.getElementById('mail-recipient-info').innerHTML = `
+    <strong>${s.first} ${s.last}</strong> · Klasse ${cls.name}
+    ${s.email ? ` · <a href="mailto:${s.email}" style="color:var(--accent)">${s.email}</a>` : ' · <span style="color:var(--warning)">⚠️ Keine E-Mail hinterlegt</span>'}
+    <br>📚 ${allOut.length} Buch${allOut.length!==1?'er':''} ausgeliehen${overdueBooks.length>0?` · <span style="color:var(--danger)">⚠️ ${overdueBooks.length} überfällig</span>`:''}
+  `;
+
+  renderMailTemplateRow();
+  // Auto-select first overdue template if student has overdue books
+  const defaultTmpl = overdueBooks.length > 0 ? mailTemplates[0] : mailTemplates[2];
+  applyMailTemplate(defaultTmpl, s, overdueBooks.length > 0 ? overdueBooks[0] : allOut[0]);
+
+  document.getElementById('modal-mail').classList.add('open');
+}
+
+function renderMailTemplateRow() {
+  const row = document.getElementById('mail-template-row');
+  if (!row) return;
+  row.innerHTML = '';
+  mailTemplates.forEach(t => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary';
+    btn.style.cssText = 'font-size:12px;padding:5px 12px';
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      const cls = state.classes.find(c => c.id === currentMailClassId);
+      const s   = cls?.students?.find(x => x.id === currentMailStudentId);
+      const ob  = state.books.filter(b => b.classId===currentMailClassId && b.student===s?.first+' '+s?.last && getStatus(b)==='overdue');
+      applyMailTemplate(t, s, ob[0] || state.books.find(b=>b.classId===currentMailClassId&&b.student===s?.first+' '+s?.last&&b.status!=='returned'));
+    };
+    row.appendChild(btn);
+  });
+}
+
+function applyMailTemplate(tmpl, student, book) {
+  if (!tmpl || tmpl.id === 'custom') {
+    document.getElementById('mail-subject').value = '';
+    document.getElementById('mail-body').value = '';
+    return;
+  }
+  const today   = new Date(); today.setHours(0,0,0,0);
+  const daysLate = book?.dueDate ? Math.max(0, Math.floor((today - new Date(book.dueDate)) / 86400000)) : 0;
+  const frist    = new Date(today.getTime() + 7*86400000).toLocaleDateString('de-DE');
+
+  const vars = {
+    '{{buch}}':          book?.title || '–',
+    '{{schueler}}':      student ? `${student.first} ${student.last}` : '–',
+    '{{vorname}}':       student?.first || '–',
+    '{{nachname}}':      student?.last  || '–',
+    '{{anrede}}':        student?.first ? `${student.first} ${student.last}` : 'dem Schüler / der Schülerin',
+    '{{ausgabe}}':       book?.lendDate ? fmtDate(book.lendDate) : '–',
+    '{{faellig}}':       book?.dueDate  ? fmtDate(book.dueDate)  : '–',
+    '{{tage}}':          daysLate.toString(),
+    '{{frist}}':         frist,
+    '{{schule}}':        schoolProfile.name || 'SchulDesk',
+    '{{bearbeiterin}}':  schoolProfile.person || '',
+  };
+
+  let subj = tmpl.subject;
+  let body = tmpl.body;
+  Object.entries(vars).forEach(([k,v]) => {
+    subj = subj.replaceAll(k, v);
+    body = body.replaceAll(k, v);
+  });
+
+  // Collapse multiple consecutive blank lines into one
+  body = body.replace(/\n{3,}/g, '\n\n');
+  document.getElementById('mail-subject').value = subj;
+  document.getElementById('mail-body').value    = body;
+}
+
+function sendMail() {
+  const cls     = state.classes.find(c => c.id === currentMailClassId);
+  const student = cls?.students?.find(x => x.id === currentMailStudentId);
+  const subject = document.getElementById('mail-subject')?.value || '';
+  const body    = document.getElementById('mail-body')?.value    || '';
+
+  if (!student?.email) {
+    alert('Keine E-Mail-Adresse für diesen Schüler hinterlegt.\nBitte trage zuerst eine E-Mail in der Schülerliste ein.');
+    return;
+  }
+
+  const mailto = `mailto:${encodeURIComponent(student.email)}`
+    + `?subject=${encodeURIComponent(subject)}`
+    + `&body=${encodeURIComponent(body)}`;
+
+  window.open(mailto, '_blank');
+  closeModal('modal-mail');
+}
+
+
+
+// ── WELCOME POPUP ──
+function initWelcome() {
+  const skip = localStorage.getItem('schuldesk_welcome_skip');
+  if (skip === '1') return;
+  const el = document.getElementById('welcome-overlay');
+  if (!el) return;
+  el.style.display = 'flex';
+}
+
+function closeWelcome() {
+  if (document.getElementById('welcome-dont-show')?.checked) {
+    localStorage.setItem('schuldesk_welcome_skip', '1');
+  }
+  const el = document.getElementById('welcome-overlay');
+  if (!el) return;
+  el.style.opacity = '0';
+  el.style.transition = 'opacity 0.3s';
+  setTimeout(() => el.style.display = 'none', 300);
+}
+
+// Close on overlay click (outside box) — merged into existing click handler above
+
+// ── IMPRESSUM & DATENSCHUTZ PAGE ──
+function renderImpressumPage() {
+  const existing = document.getElementById('page-impressum');
+  if (existing) return; // already rendered
+
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.id = 'page-impressum';
+  page.innerHTML = `
+    <div style="max-width:720px">
+      <!-- Impressum -->
+      <div class="legal-card">
+        <h2>Impressum</h2>
+        <div class="legal-label">Verantwortlich</div>
+        <p>
+          Alexander Scherer<br>
+          Mertensstraße 18<br>
+          13587 Berlin<br>
+          Deutschland
+        </p>
+        <div class="legal-label">Kontakt</div>
+        <p><a href="mailto:info@alexander-scherer.com">info@alexander-scherer.com</a></p>
+        <div class="legal-label">Hinweis</div>
+        <p>SchulDesk ist eine lokale Webanwendung zur Verwaltung von Schulbüchern und Klassen. Sie wird als einzelne HTML-Datei bereitgestellt und verarbeitet keine personenbezogenen Daten auf externen Servern.</p>
+      </div>
+
+      <!-- Datenschutz -->
+      <div class="legal-card">
+        <h2>Datenschutzerklärung</h2>
+
+        <div class="legal-label">1. Allgemeines</div>
+        <p>Der Schutz Ihrer persönlichen Daten ist uns ein wichtiges Anliegen. Diese Datenschutzerklärung informiert Sie darüber, wie SchulDesk mit Daten umgeht.</p>
+
+        <div class="legal-label">2. Lokale Datenspeicherung (localStorage)</div>
+        <p>SchulDesk speichert <strong>alle eingegebenen Daten ausschließlich lokal</strong> im <code>localStorage</code> Ihres Webbrowsers — auf dem Gerät und im Nutzerprofil, mit dem Sie die Anwendung öffnen. Es findet <strong>keine Übertragung an externe Server, Drittanbieter oder Cloud-Dienste</strong> statt.</p>
+        <p>Die gespeicherten Daten umfassen:</p>
+        <ul>
+          <li>Klassen- und Schülerdaten (Name, E-Mail-Adresse)</li>
+          <li>Buchausleihdaten (Titel, Ausgabe- und Rückgabedatum)</li>
+          <li>Einstellungen (Schulname, Logo, Darstellung)</li>
+          <li>Dashboard-Konfiguration</li>
+        </ul>
+        <p>Die Daten können jederzeit durch Löschen des Browser-Caches bzw. der Website-Daten vollständig entfernt werden.</p>
+
+        <div class="legal-label">3. Bereitstellung über GitHub Pages</div>
+        <p>Wird SchulDesk über <strong>GitHub Pages</strong> bereitgestellt, gelten ergänzend die Datenschutzbestimmungen von GitHub Inc. GitHub kann dabei technische Zugriffsdaten (IP-Adresse, Zeitstempel) im Rahmen der Auslieferung der HTML-Datei protokollieren. Diese Verarbeitung liegt außerhalb des Einflussbereichs von SchulDesk.</p>
+        <p>Weitere Informationen: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a></p>
+
+        <div class="legal-label">4. Keine Cookies, kein Tracking</div>
+        <p>SchulDesk setzt <strong>keine Cookies</strong>, verwendet <strong>kein Tracking</strong>, keine Analyse-Tools und keine externen Dienste (mit Ausnahme von Google Fonts für die Schriftdarstellung, die beim ersten Laden von Google-Servern abgerufen werden, sofern eine Internetverbindung besteht).</p>
+
+        <div class="legal-label">5. Betroffenenrechte (DSGVO)</div>
+        <p>Da alle Daten lokal auf Ihrem Gerät gespeichert werden, haben Sie jederzeit vollständige Kontrolle. Sie können sämtliche Daten durch Löschen des localStorage Ihres Browsers löschen. Eine Auskunft, Berichtigung oder Löschung durch uns ist nicht erforderlich, da keine Daten bei uns gespeichert werden.</p>
+        <p>Bei Fragen wenden Sie sich an: <a href="mailto:info@alexander-scherer.com">info@alexander-scherer.com</a></p>
+
+        <div class="legal-label">6. Verantwortlicher im Sinne der DSGVO</div>
+        <p>Alexander Scherer · Mertensstraße 18 · 13587 Berlin<br>
+        <a href="mailto:info@alexander-scherer.com">info@alexander-scherer.com</a></p>
+
+        <div class="legal-label">Stand</div>
+        <p>${new Date().toLocaleDateString('de-DE', {month:'long', year:'numeric'})}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('main').appendChild(page);
+}
+
 
 // ── START ──
-init();
+window.onerror = function(msg, src, line, col, err) {
+  const div = document.createElement('div');
+  div.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#8B2020;color:#fff;padding:16px 20px;z-index:99999;font-family:monospace;font-size:13px;white-space:pre-wrap;max-height:50vh;overflow:auto';
+  div.textContent = 'JS ERROR:\n' + msg + '\nLine: ' + line + ', Col: ' + col + '\n' + (err && err.stack ? err.stack : '');
+  document.body.appendChild(div);
+  return false;
+};
+try {
+  init();
+} catch(e) {
+  const div = document.createElement('div');
+  div.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#8B2020;color:#fff;padding:16px 20px;z-index:99999;font-family:monospace;font-size:13px;white-space:pre-wrap;max-height:50vh;overflow:auto';
+  div.textContent = 'INIT ERROR: ' + e.message + '\n' + (e.stack || '');
+  document.body.appendChild(div);
+}
 </script>
 
 <!-- CLASS PICKER BOTTOM SHEET (mobile) -->
@@ -2922,6 +4311,37 @@ init();
     <button class="settings-close" onclick="closeSettings()">✕</button>
   </div>
   <div class="settings-body">
+
+    <!-- Schule -->
+    <div class="settings-section">
+      <div class="settings-section-label">Schule</div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label">Schulname</label>
+        <input class="form-control" id="setting-school-name" placeholder="z.B. Gymnasium Musterstadt" oninput="saveSchoolProfile()">
+      </div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label">Untertitel / Abteilung</label>
+        <input class="form-control" id="setting-school-sub" placeholder="z.B. Verwaltung / Sekretariat" oninput="saveSchoolProfile()">
+      </div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label">Name der Bearbeiter/in</label>
+        <input class="form-control" id="setting-school-person" placeholder="z.B. Frau Müller" oninput="saveSchoolProfile()">
+      </div>
+      <div class="form-group" style="margin-bottom:4px">
+        <label class="form-label">Logo (URL oder Base64)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="form-control" id="setting-school-logo" placeholder="https://… oder Bild hochladen" oninput="saveSchoolProfile();previewLogo()">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;white-space:nowrap">
+            📁 Datei
+            <input type="file" accept="image/*" style="display:none" onchange="loadLogoFile(this)">
+          </label>
+        </div>
+        <div id="logo-preview" style="margin-top:8px;display:none">
+          <img id="logo-img" src="" style="max-height:48px;max-width:160px;border-radius:6px;border:1px solid var(--border);padding:4px;background:var(--surface)">
+          <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="clearLogo()">✕ Entfernen</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Erscheinungsbild -->
     <div class="settings-section">
@@ -3003,6 +4423,104 @@ init();
     <button class="settings-reset" onclick="resetSettings()">↺ Einstellungen zurücksetzen</button>
   </div>
 </div>
+
+
+<!-- MODAL: Druckeinstellungen -->
+<div class="modal-overlay" id="modal-print-settings">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">🖨️ Druckeinstellungen</div>
+
+    <!-- Spalten -->
+    <div class="form-group">
+      <label class="form-label">Spalten in der Tabelle</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ps-col-isbn"    checked> ISBN / Signatur</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ps-col-lend"    checked> Ausgabedatum</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ps-col-due"     checked> Fällig bis</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ps-col-return"  checked> Eingangsdatum</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ps-col-status"  checked> Status</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="ps-col-sig-row" checked> Unterschrift pro Zeile</label>
+      </div>
+    </div>
+
+    <!-- Unterschriftsblöcke unten -->
+    <div class="form-group" style="margin-top:4px">
+      <label class="form-label">Unterschriftsblöcke am Ende</label>
+      <div id="ps-sigblocks" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="addPsSigBlock()">＋ Feld hinzufügen</button>
+    </div>
+
+    <!-- Notiz -->
+    <div class="form-group">
+      <label class="form-label">Notiz / Bemerkung (optional)</label>
+      <input class="form-control" id="ps-note" placeholder="Wird unter der Tabelle gedruckt…">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-print-settings')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="executePrint()">🖨️ Drucken</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- DASHBOARD CONFIG PANEL -->
+<div id="dash-config-overlay" onclick="closeDashConfig()"></div>
+<div id="dash-config-panel">
+  <div class="dc-header">
+    <span class="dc-title">Dashboard anpassen</span>
+    <button class="dc-close" onclick="closeDashConfig()">✕</button>
+  </div>
+  <div class="dc-body">
+    <div class="dc-section-label">Begrüßung</div>
+    <input class="dc-name-input" id="dc-name" placeholder="Dein Name (z.B. Frau Müller)" oninput="saveDashConfig()">
+
+    <div class="dc-section-label" style="margin-top:18px">Widgets (Reihenfolge per Drag &amp; Drop)</div>
+    <div id="dc-widget-list"></div>
+  </div>
+  <div class="dc-footer">
+    <button class="btn btn-secondary" style="flex:1" onclick="resetDashConfig()">↺ Zurücksetzen</button>
+    <button class="btn btn-primary"   style="flex:1" onclick="closeDashConfig()">✓ Fertig</button>
+  </div>
+</div>
+
+
+<!-- MODAL: E-Mail senden -->
+<div class="modal-overlay" id="modal-mail">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-title">✉️ E-Mail senden</div>
+    <div id="mail-recipient-info" style="background:var(--surface2);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;line-height:1.6"></div>
+
+    <!-- Template picker -->
+    <div class="form-group">
+      <label class="form-label">Vorlage wählen</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="mail-template-row"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Betreff</label>
+      <input class="form-control" id="mail-subject" placeholder="Betreff der E-Mail">
+    </div>
+    <div class="form-group">
+      <label class="form-label" style="display:flex;justify-content:space-between;align-items:center">
+        <span>Nachricht</span>
+        <span style="font-size:10px;color:var(--text-muted);font-weight:400">Platzhalter: {{vorname}} {{nachname}} {{buch}} {{faellig}} {{tage}} {{bearbeiterin}} {{schule}}</span>
+      </label>
+      <textarea class="form-control" id="mail-body" rows="8" style="resize:vertical;min-height:140px;font-family:inherit"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:4px">
+      <button class="btn btn-sm btn-secondary" onclick="saveMailTemplate()">💾 Als Vorlage speichern</button>
+      <span id="mail-save-hint" style="font-size:11px;color:var(--accent);display:none">✓ Gespeichert</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-mail')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="sendMail()">✉️ E-Mail öffnen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ IMPRESSUM PAGE ══ -->
+<!-- injected dynamically via showPage('impressum') -->
 
 <!-- BOTTOM NAV (mobile) -->
 <nav id="bottom-nav">
